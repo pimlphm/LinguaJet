@@ -78,8 +78,8 @@ namespace LinguaJet {
             left.Text=zh;
             await Until(english,status,"latest revision wins");
             await Task.Delay(450);
-            Check(left.Text==zh && updates.Count==1 && updates[0]==right.Text && right.Text.Length<150,
-                  "no stale translation or duplicate after a mid-flight edit");
+            Check(left.Text==zh && updates.Count==0 && d.LastChanged==0 && english() && right.Text.Length<150,
+                  "reverting a mid-flight edit keeps the last correct result without a redraw");
 
             left.Text=article;
             await Until(running,status,"second long translation started");
@@ -94,6 +94,34 @@ namespace LinguaJet {
             target.SelectedIndex=0;left.Text=en;
             await Until(()=>!running() && d.LastRoute=="en-zh" && right.Text.Contains("图书馆"),status,"English to Chinese");
             Check(right.Text.Contains("明天"),"automatic translation resumes after clearing");
+
+            target.SelectedIndex=1;
+            string first="学生们正在图书馆里读书。",middle="明天会下雨。",last="火车将在晚上到达。";
+            left.Text=first+middle+last;
+            await Until(()=>!running() && d.LastRoute=="zh-en" && d.LastChanged==3,status,"three initial units");
+            string initial=right.Text;
+            int removed=0;
+            right.TextChanged+=delegate(object sender,TextChangedEventArgs e){
+                foreach(var c in e.Changes)removed=Math.Max(removed,c.RemovedLength);
+            };
+            left.Select(first.Length,middle.Length);left.SelectedText="明天会下雪。";
+            Check(right.Text==initial,"unchanged sentences stay visible while editing");
+            await Until(()=>!running() && d.LastChanged==1 && right.Text!=initial,status,"one changed unit");
+            Check(removed<initial.Length && right.Text.StartsWith(initial.Substring(0,10)) && right.Text.EndsWith(initial.Substring(initial.Length-9)),
+                "patch retained both surrounding translated sentences");
+            string changed=right.Text;
+            left.Text=first+"\r\n"+"明天会下雪。"+last;
+            await Until(()=>!running() && d.LastChanged==0 && right.Text.Contains("\n"),status,"move a line break");
+            Check(d.LastComputeMs==0,"layout-only edits need no model call");
+            left.Text=first+last;
+            await Until(()=>!running() && right.Text.Length<changed.Length-2 && !right.Text.Contains("\n"),status,"delete one sentence");
+            Check(d.LastChanged==0,"deletion needs no model call");
+            left.Text=first+middle+last;
+            await Until(()=>!running() && d.LastChanged==1 && right.Text.Length>=initial.Length-4,status,"insert one sentence");
+            Check(right.Text==initial,"insertion translates only the new sentence");
+            left.Text=first+middle.TrimEnd('。')+last;
+            await Until(()=>!running() && right.Text!=initial,status,"merge at punctuation");
+            Check(d.LastChanged==1,"punctuation updates one merged unit");
         }
         [STAThread]public static int Main(){
             Console.OutputEncoding=new UTF8Encoding(false);

@@ -1,0 +1,13 @@
+action,round,document_han,lines,regenerated,cache_hits,checks_flagged,elapsed_ms
+first,1,10000,280,280,0,3,28533.52
+first,1,100000,2805,2805,0,15,229692.21
+edit_reference,1,100000,2805,1,0,15,793.18
+edit_reference,2,100000,2805,1,0,15,749.22
+edit_reference,3,100000,2805,1,0,15,726.47
+edit_reference,4,100000,2805,1,0,15,848.75
+edit_reference,5,100000,2805,1,0,15,813.79
+edit_reference,6,100000,2805,1,0,15,789.94
+edit_reference,7,100000,2805,1,0,15,708.29
+edit_reference,8,100000,2805,1,0,15,715.64
+edit_reference,9,100000,2805,1,0,15,664.69
+edit_reference,10,100000,2805,1,0,15,730.89

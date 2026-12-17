@@ -1,0 +1,42 @@
+LinguaJet desktop reading HTTP interoperability
+2026-12-17 13:57:31 +08:00
+Upstream commit at https://github.com/Valen-Team/open-skydive/tree/6f5df48276d34c581f35ae64027dafae713ed71e
+Unmodified upstream inputs, verified Git blob IDs
+35175a173d6dc9b19049e332819e9abaade5086e  desktop/bridge.mjs
+85ff799a96be7ae9f99cd94b6cb503c94aeb94af  src/actions.mjs
+Unmodified application inputs (SHA-256)
+4dba16ef817bf5c4011fb0b40c9ce1150fa7017c4976acb0596a71eb9b48f52e  ReadingBridge.cs
+8d5a5ff602ba7ee503de4b976de5586b241b03f0c9058a4c5a04efc6fa24485d  VoiceCommands.cs
+bb431e034fd40b7c2de9f1dcbf1b1b946271425d047edd306fc994f5fc8df50d  Engine.cs
+
+C# RequestCore and Channel.Send -> IPv4 loopback -> original upstream startBridge HTTP server.
+The test used a newly generated process-only secret and supplied inert status and submit callbacks.
+Approval and window-change decisions were simulated. Only the HTTP request and response path ran.
+No Electron desktop, windows, screen, speech, model inference, or input devices were used.
+No actual reading or navigation action was performed.
+
+Runtime v24.22.3
+PASS upstream binds IPv4 loopback, ephemeral port, separate from model server
+PASS preview declined
+PASS no focus change
+PASS compound instruction rejected
+PASS no request before approval and focus change
+PASS incorrect credential rejected by real route
+PASS auth gate stopped request before status callback
+PASS status refused guide
+PASS status refused disabled
+PASS status refused busy
+PASS RequestCore acknowledged scroll up
+PASS RequestCore acknowledged scroll down
+PASS RequestCore acknowledged page up
+PASS RequestCore acknowledged page down
+PASS four exact command strings, one callback each
+PASS HTTP rejection not reported as success
+PASS route, body, JSON, no retries or other endpoints
+PASS raw GET without token returned 401
+PASS raw POST wrong credential returned 401
+PASS raw invalid JSON returned 400
+PASS raw ambiguous body returned 400
+PASS raw rejection cases never reached callbacks
+PASS server closed cleanly
+Passed all 23 checks

@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Diagnostics;
 using System.IO;
-using System.Media;
+using System.Runtime.InteropServices;
+using System.Security;
 using System.Text;
 using System.Linq;
 using System.Speech.Recognition;
@@ -15,6 +16,130 @@ using System.Windows.Threading;
 
 namespace LinguaJet
 {
+    // In-memory PCM via the Windows wave mapper. Unlike SoundPlayer, it can
+    // pause mid-sentence and resume at exactly the same sample position.
+    internal sealed class PcmPlayback : IDisposable
+    {
+        [StructLayout(LayoutKind.Sequential, Pack = 2)]
+        private struct Format
+        {
+            public ushort Type, Channels;
+            public uint Rate, BytesPerSecond;
+            public ushort Align, Bits, Extra;
+        }
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Header
+        {
+            public IntPtr Data;
+            public int Bytes, Recorded;
+            public IntPtr User;
+            public uint Flags, Loops;
+            public IntPtr Next, Reserved;
+        }
+        [DllImport("winmm.dll")] static extern int waveOutOpen(out IntPtr device, uint id, ref Format format, IntPtr callback, IntPtr data, uint flags);
+        [DllImport("winmm.dll")] static extern int waveOutPrepareHeader(IntPtr device, IntPtr header, int size);
+        [DllImport("winmm.dll")] static extern int waveOutWrite(IntPtr device, IntPtr header, int size);
+        [DllImport("winmm.dll")] static extern int waveOutPause(IntPtr device);
+        [DllImport("winmm.dll")] static extern int waveOutRestart(IntPtr device);
+        [DllImport("winmm.dll")] static extern int waveOutReset(IntPtr device);
+        [DllImport("winmm.dll")] static extern int waveOutUnprepareHeader(IntPtr device, IntPtr header, int size);
+        [DllImport("winmm.dll")] static extern int waveOutClose(IntPtr device);
+
+        private static readonly int Size = Marshal.SizeOf(typeof(Header));
+        private readonly Header[] header = new Header[1];
+        private GCHandle buffer, pinned;
+        private IntPtr output;
+        private AutoResetEvent ready;
+        private RegisteredWaitHandle wait;
+        private bool prepared;
+
+        private static void Check(int code)
+        {
+            if (code != 0) throw new IOException("无法播放音频 (" + code + ")");
+        }
+
+        // Allow LIST / JUNK chunks before data, but never feed an untrusted
+        // provider's byte count or codec identifiers directly to a driver.
+        private static Format ReadFormat(byte[] wav, out int offset, out int count)
+        {
+            Format format = new Format();
+            var invalid = new InvalidDataException("请选择 PCM WAV 音频。");
+            if (wav == null || wav.Length < 44 || BitConverter.ToInt32(wav, 0) != 0x46464952 ||
+                BitConverter.ToInt32(wav, 8) != 0x45564157) throw invalid;
+            for (int i = 12; i <= wav.Length - 8; )
+            {
+                int key = BitConverter.ToInt32(wav, i);
+                count = BitConverter.ToInt32(wav, i + 4);
+                offset = i + 8;
+                if (count < 0 || count > wav.Length - offset) throw invalid;
+                if (key == 0x20746d66) // fmt
+                {
+                    if (count < 16) throw invalid;
+                    format.Type = BitConverter.ToUInt16(wav, offset);
+                    format.Channels = BitConverter.ToUInt16(wav, offset + 2);
+                    format.Rate = BitConverter.ToUInt32(wav, offset + 4);
+                    format.Bits = BitConverter.ToUInt16(wav, offset + 14);
+                    if (format.Type != 1 || format.Channels < 1 || format.Channels > 2 ||
+                        format.Rate < 8000 || format.Rate > 192000 ||
+                        format.Bits < 8 || format.Bits > 32 || format.Bits % 8 != 0) throw invalid;
+                    format.Align = (ushort)(format.Bits / 8 * format.Channels);
+                    format.BytesPerSecond = format.Rate * format.Align;
+                }
+                if (key == 0x61746164 && format.Align != 0 && count > 0 && count % format.Align == 0)
+                    return format;
+                i = offset + count + (count & 1);
+            }
+            throw invalid;
+        }
+
+        internal static void Validate(byte[] wav)
+        {
+            int offset, count;
+            ReadFormat(wav, out offset, out count);
+        }
+
+        internal PcmPlayback(byte[] wav, Action<PcmPlayback> completed)
+        {
+            int offset, count;
+            var format = ReadFormat(wav, out offset, out count);
+            try
+            {
+                ready = new AutoResetEvent(false);
+                Check(waveOutOpen(out output, UInt32.MaxValue, ref format, ready.SafeWaitHandle.DangerousGetHandle(),
+                                  IntPtr.Zero, 0x50000)); // CALLBACK_EVENT
+                buffer = GCHandle.Alloc(wav, GCHandleType.Pinned);
+                header[0].Data = IntPtr.Add(buffer.AddrOfPinnedObject(), offset);
+                header[0].Bytes = count;
+                pinned = GCHandle.Alloc(header, GCHandleType.Pinned);
+                Check(waveOutPrepareHeader(output, pinned.AddrOfPinnedObject(), Size));
+                prepared = true;
+                wait = ThreadPool.RegisterWaitForSingleObject(ready, delegate
+                {
+                    if ((header[0].Flags & 1) != 0) completed(this); // WHDR_DONE
+                }, null, Timeout.Infinite, false);
+                Check(waveOutWrite(output, pinned.AddrOfPinnedObject(), Size));
+            }
+            catch { Dispose(); throw; }
+        }
+
+        public void SetPaused(bool hold) { Check(hold ? waveOutPause(output) : waveOutRestart(output)); }
+
+        public void Dispose()
+        {
+            if (wait != null) { wait.Unregister(null); wait = null; }
+            if (output != IntPtr.Zero)
+            {
+                waveOutReset(output);
+                if (prepared) waveOutUnprepareHeader(output, pinned.AddrOfPinnedObject(), Size);
+                waveOutClose(output);
+                output = IntPtr.Zero;
+            }
+            if (pinned.IsAllocated) pinned.Free();
+            if (buffer.IsAllocated) buffer.Free();
+            if (ready != null) { ready.Dispose(); ready = null; }
+        }
+    }
+
     // The public surface is called from the window's dispatcher. Serialize SAPI
     // work off that thread. A new command invalidates callbacks from older work.
     internal sealed class Voice : IDisposable
@@ -28,13 +153,19 @@ namespace LinguaJet
         private Task tail = Task.FromResult(0);
         private volatile int generation, finishRequested;
         private bool listening, disposed;
+        private volatile bool paused;
+        public bool Speaking { get; private set; }
+        public bool Paused { get { return paused; } }
+        public event Action StateChanged;
+        public Func<string, string, int, byte[]> CustomWave { get; set; }
 
         // Only used inside the serialized work queue.
         private SpeechSynthesizer speaker;
         private SpeechRecognitionEngine recognizer;
         private Timer deadline;
         private Process renderer;
-        private SoundPlayer player;
+        private PcmPlayback player;
+        private Action deferred;
         private readonly bool playAudio;
         internal Action<byte[]> WaveSink { get; set; }
         internal static readonly string VoiceFolder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "voice");
@@ -81,6 +212,7 @@ namespace LinguaJet
 
         private void Release()
         {
+            deferred = null;
             if (renderer != null)
             {
                 try { if (!renderer.HasExited) renderer.Kill(); } catch (Exception) { }
@@ -89,7 +221,6 @@ namespace LinguaJet
             }
             if (player != null)
             {
-                try { player.Stop(); } catch (Exception) { }
                 player.Dispose();
                 player = null;
             }
@@ -103,9 +234,53 @@ namespace LinguaJet
             if (speaker != null)
             {
                 try { speaker.SpeakAsyncCancelAll(); } catch (Exception) { }
+                try { if (speaker.State == SynthesizerState.Paused) speaker.Resume(); } catch (Exception) { }
                 try { speaker.Dispose(); } catch (Exception) { }
                 speaker = null;
             }
+        }
+
+        private void SetSpeaking(bool active)
+        {
+            if (!active && !Speaking) return;
+            Speaking = active;
+            paused = false;
+            var changed = StateChanged;
+            if (changed != null) changed();
+        }
+
+        // Hold at most one chunk. A response arriving during a pause must
+        // never start playback until explicitly resumed.
+        private void WhenPlaying(Action action)
+        {
+            if (paused) deferred = action;
+            else action();
+        }
+
+        public void TogglePause()
+        {
+            if (disposed || !Speaking) return;
+            int id = generation;
+            paused = !paused;
+            Run(id, delegate
+            {
+                bool hold = paused;
+                if (speaker != null)
+                {
+                    if (hold && deferred == null && speaker.State != SynthesizerState.Paused) speaker.Pause();
+                    else if (!hold && speaker.State == SynthesizerState.Paused) speaker.Resume();
+                }
+                if (player != null) player.SetPaused(hold);
+                if (!hold && deferred != null)
+                {
+                    var action = deferred;
+                    deferred = null;
+                    action();
+                }
+            });
+            status(paused ? "已暂停朗读" : "正在朗读");
+            var changed = StateChanged;
+            if (changed != null) changed();
         }
 
         private void EndRecording()
@@ -121,6 +296,7 @@ namespace LinguaJet
             Release();
             Post(id, delegate
             {
+                SetSpeaking(false);
                 EndRecording();
                 if (!String.IsNullOrWhiteSpace(text)) finalText(text.Trim());
                 status(message);
@@ -179,13 +355,87 @@ namespace LinguaJet
                 return BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "") == expected;
         }
 
-        // Optional, separate eSpeak NG program. Text goes over UTF-8 stdin.
+        // Keep punctuation for the selected Windows voice and give it subtle
+        // timing cues. Text from other applications must never become SSML.
+        private static readonly Regex Boundary = new Regex(
+            @"[。？！!?…]+|\.{1,3}(?=\s|$)|[，,；;：:](?!\d)|(?:\r?\n)+");
+        internal static string Prosody(string text, CultureInfo culture)
+        {
+            var ssml = new StringBuilder("<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='")
+                .Append(culture.Name).Append("'>");
+            int start = 0;
+            foreach (Match match in Boundary.Matches(text))
+            {
+                int end = match.Index + match.Length;
+                string clause = SecurityElement.Escape(text.Substring(start, end - start));
+                char mark = match.Value[0];
+                bool question = mark == '?' || mark == '？';
+                bool exclamation = mark == '!' || mark == '！';
+                if (question) ssml.Append("<prosody pitch='+7%' rate='-4%'>").Append(clause).Append("</prosody>");
+                else if (exclamation) ssml.Append("<emphasis level='moderate'>").Append(clause).Append("</emphasis>");
+                else ssml.Append(clause);
+                if (end < text.Length && text[end] != '\r' && text[end] != '\n')
+                {
+                    int ms = "\r\n…".IndexOf(mark) >= 0 ? 210 :
+                             "，,".IndexOf(mark) >= 0 ? 45 :
+                             "；;：:".IndexOf(mark) >= 0 ? 85 : 110;
+                    ssml.Append("<break time='").Append(ms).Append("ms'/>");
+                }
+                start = end;
+            }
+            return ssml.Append(SecurityElement.Escape(text.Substring(start))).Append("</speak>").ToString();
+        }
+
+        // The optional speech provider and eSpeak share one in-memory path.
+        private void PlayWave(int id, byte[] wav, Action next)
+        {
+            WhenPlaying(delegate
+            {
+                var sink = WaveSink;
+                if (sink != null || !playAudio)
+                {
+                    PcmPlayback.Validate(wav);
+                    if (sink != null) sink(wav);
+                    Run(id, next);
+                    return;
+                }
+                player = new PcmPlayback(wav, done => Run(id, delegate
+                {
+                    if (player != done) return;
+                    player.Dispose();
+                    player = null;
+                    next();
+                }));
+            });
+        }
+
         // Render one bounded piece at a time and never write audio to disk.
-        private void RenderNext(int id, IEnumerator<string> parts, string language, int rate)
+        private void RenderNext(int id, IEnumerator<string> parts, string language, int rate,
+                                Func<string, string, int, byte[]> custom)
         {
             if (generation != id) return;
             if (!parts.MoveNext()) { Finish(id, "朗读完成"); return; }
             string part = parts.Current;
+            WhenPlaying(delegate
+            {
+                Action next = () => RenderNext(id, parts, language, rate, custom);
+                if (custom == null) { RenderLocal(id, part, language, rate, next); return; }
+                Task.Run(delegate
+                {
+                    if (id != generation) return;
+                    try
+                    {
+                        var data = custom(part, language, Math.Max(-5, Math.Min(5, rate)));
+                        Run(id, () => PlayWave(id, data, next));
+                    }
+                    catch (Exception) { Run(id, () => Finish(id, "自定义语音服务不可用，请检查设置。")); }
+                });
+            });
+        }
+
+        // Optional, separate eSpeak NG program. Text goes over UTF-8 stdin.
+        private void RenderLocal(int id, string part, string language, int rate, Action next)
+        {
             string voice = language == "fr" ? "fr-fr" : "es";
             int speed = 165 + 15 * Math.Max(-5, Math.Min(5, rate));
             var command = new ProcessStartInfo(RendererPath,
@@ -227,24 +477,7 @@ namespace LinguaJet
                     {
                         job.Dispose();
                         renderer = null;
-                        var sink = WaveSink;
-                        var audio = player = new SoundPlayer(new MemoryStream(wav, false));
-                        Task.Run(delegate
-                        {
-                            if (id != generation) return;
-                            try
-                            {
-                                if (sink != null) sink(wav);
-                                else if (playAudio) audio.PlaySync();
-                                Run(id, delegate
-                                {
-                                    audio.Dispose();
-                                    player = null;
-                                    RenderNext(id, parts, language, rate);
-                                });
-                            }
-                            catch (Exception) { Run(id, () => Finish(id, "无法播放，请检查输出设备。")); }
-                        });
+                        PlayWave(id, wav, next);
                     });
                 }
                 catch (Exception) { Run(id, () => Finish(id, "请检查本地 eSpeak NG 语音包。")); }
@@ -256,12 +489,21 @@ namespace LinguaJet
             if (disposed) return;
             if (String.IsNullOrWhiteSpace(text)) { status("请先输入或选中文字。"); return; }
             int id = ++generation;
+            var custom = CustomWave;
             EndRecording();
+            SetSpeaking(true);
             status("正在准备朗读…");
             Run(id, delegate
             {
                 Release();
                 string language = String.IsNullOrEmpty(lang) || lang == "auto" ? GuessLanguage(text) : lang;
+                var parts = Chunks(text.Trim()).Where(t => !String.IsNullOrWhiteSpace(t)).GetEnumerator();
+                if (custom != null)
+                {
+                    Post(id, delegate { if (!Paused) status("正在朗读 · " + Name(language) + " · WAV"); });
+                    RenderNext(id, parts, language, rate, custom);
+                    return;
+                }
                 speaker = new SpeechSynthesizer();
                 var matching = speaker.GetInstalledVoices().FirstOrDefault(v =>
                     v.Enabled && v.VoiceInfo.Culture.TwoLetterISOLanguageName == language);
@@ -272,8 +514,8 @@ namespace LinguaJet
                     {
                         speaker.Dispose();
                         speaker = null;
-                        Post(id, () => status("正在朗读 · " + Name(language) + " · eSpeak NG"));
-                        RenderNext(id, Chunks(text.Trim()).Where(t => !String.IsNullOrWhiteSpace(t)).GetEnumerator(), language, rate);
+                        Post(id, delegate { if (!Paused) status("正在朗读 · " + Name(language) + " · eSpeak NG"); });
+                        RenderNext(id, parts, language, rate, null);
                         return;
                     }
                     Finish(id, "未安装" + Name(language) + "朗读声音，请在 Windows 语言设置中添加对应的文本转语音包。");
@@ -283,11 +525,21 @@ namespace LinguaJet
                 speaker.Rate = Math.Min(5, Math.Max(-5, rate));
                 if (id != generation) return;
                 setOutput(speaker);
-                var parts = Chunks(text.Trim()).Where(t => !String.IsNullOrWhiteSpace(t)).GetEnumerator();
+                bool markup = true;
                 Action next = delegate
                 {
                     if (speaker == null || id != generation) return;
-                    if (parts.MoveNext()) speaker.SpeakAsync(parts.Current);
+                    if (parts.MoveNext()) WhenPlaying(delegate
+                    {
+                        if (markup)
+                        {
+                            try { speaker.SpeakSsmlAsync(Prosody(parts.Current, matching.VoiceInfo.Culture)); return; }
+                            catch (ArgumentException) { markup = false; }
+                            catch (FormatException) { markup = false; }
+                            catch (NotSupportedException) { markup = false; }
+                        }
+                        speaker.SpeakAsync(parts.Current);
+                    });
                     else Finish(id, "朗读完成");
                 };
                 speaker.SpeakCompleted += delegate(object sender, SpeakCompletedEventArgs e)
@@ -295,12 +547,18 @@ namespace LinguaJet
                     Run(id, delegate
                     {
                         if (speaker == null) return;
-                        if (e.Error != null) Finish(id, "朗读出错，请检查输出设备。 " + e.Error.Message);
+                        if (e.Error != null && markup)
+                        {
+                            // Some third-party voices only accept plain text.
+                            markup = false;
+                            WhenPlaying(() => speaker.SpeakAsync(parts.Current));
+                        }
+                        else if (e.Error != null) Finish(id, "朗读出错，请检查输出设备。 " + e.Error.Message);
                         else if (e.Cancelled) Finish(id, "已停止朗读");
                         else next();
                     });
                 };
-                Post(id, () => status("正在朗读 · " + Name(language)));
+                Post(id, delegate { if (!Paused) status("正在朗读 · " + Name(language)); });
                 next();
             });
         }
@@ -319,6 +577,7 @@ namespace LinguaJet
             }
 
             int id = ++generation;
+            SetSpeaking(false);
             listening = true;
             recording(true);
             status("正在准备本地听写…");
@@ -384,6 +643,7 @@ namespace LinguaJet
         {
             if (disposed) return;
             int id = ++generation;
+            SetSpeaking(false);
             EndRecording();
             Run(id, Release);
             status("已停止语音");
@@ -394,6 +654,7 @@ namespace LinguaJet
             if (disposed) return;
             disposed = true;
             int id = ++generation;
+            SetSpeaking(false);
             EndRecording();
             Run(id, Release);
         }

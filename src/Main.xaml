@@ -1,7 +1,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="轻译  ·  LinguaJet"
  FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#193632" Background="#F2F6F5"
- Width="1020" Height="655" MinWidth="800" MinHeight="520" WindowStartupLocation="CenterScreen"
+ Width="1020" Height="655" MinWidth="856" MinHeight="520" WindowStartupLocation="CenterScreen"
  UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
   <Style TargetType="Button">
@@ -59,9 +59,9 @@
    <Setter Property="Cursor" Value="Hand"/>
   </Style>
   <Style x:Key="Editor" TargetType="TextBox">
-   <Setter Property="FontSize" Value="18"/><Setter Property="TextWrapping" Value="Wrap"/>
+   <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/><Setter Property="FontSize" Value="18"/><Setter Property="TextWrapping" Value="Wrap"/>
    <Setter Property="AcceptsReturn" Value="True"/><Setter Property="BorderThickness" Value="0"/>
-   <Setter Property="Background" Value="Transparent"/><Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+   <Setter Property="Background" Value="Transparent"/><Setter Property="VerticalScrollBarVisibility" Value="Visible"/>
    <Setter Property="SelectionBrush" Value="#34B9A0"/><Setter Property="SelectionOpacity" Value=".45"/>
    <Setter Property="Margin" Value="16,14,10,10"/><Setter Property="Padding" Value="3,1,6,1"/>
    <Setter Property="Foreground" Value="#142E2A"/><Setter Property="Block.LineHeight" Value="31"/>
@@ -128,8 +128,9 @@
   <DockPanel Grid.Row="2" Margin="0,16,0,0">
    <Button x:Name="Go" DockPanel.Dock="Right" Background="#00695C" Foreground="White" Padding="22,12" FontSize="15" FontWeight="SemiBold" MinWidth="152"/>
    <CheckBox x:Name="Live" DockPanel.Dock="Right" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="8,0,16,0" Foreground="#00695C" Cursor="Hand"/>
+   <Button x:Name="Files" Background="#DFF2EB" Foreground="#00695C" FontWeight="SemiBold" Margin="0,1,8,1" Padding="12,7"/>
    <Button x:Name="Mic" Background="White" Margin="0,1,5,1"/>
-   <Button x:Name="StopVoice" Margin="0,1,8,1"/>
+
    <TextBlock x:Name="Preview" Foreground="#00695C" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="2,0,10,0"/>
   </DockPanel>
   <DockPanel Grid.Row="3" Margin="1,15,0,0">

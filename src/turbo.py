@@ -103,14 +103,20 @@ class Model:
         self.target = pair.split('-')[1]
 
     def run(self, sources, beam):
-        encoded = self.spm.encode(sources, out_type=str, num_threads=1)
+        # Long Chinese articles benefit from larger, length-sorted batches and
+        # greedy decoding. Keep the more expensive search for short requests.
+        long_form = self.pair == 'zh-en' and self.tiny and sum(map(len, sources)) >= 26000
+        if long_form:
+            beam = 1
+        encoded = self.spm.encode(sources, out_type=str, num_threads=3 if long_form else 1)
         if self.add_end:
             for row in encoded:
                 row.append('</s>')
         if any(len(x) > 220 for x in encoded):
             raise ValueError('overlong input')
         # No truncation. Bound the padded input footprint for irregular batches.
-        batch = min(384, max(48, 36000 // max(1, max(map(len, encoded)))))
+        width, budget = (768, 100000) if long_form else (384, 36000)
+        batch = min(width, max(48, budget // max(1, max(map(len, encoded)))))
         result = self.engine.translate_batch(
             encoded, beam_size=beam, max_batch_size=batch,
             max_decoding_length=236, max_input_length=0, no_repeat_ngram_size=4,

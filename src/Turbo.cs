@@ -104,11 +104,11 @@ namespace LinguaJet {
                             if(result==null || !result.ok || (!warm && String.IsNullOrWhiteSpace(result.text)))
                                 throw new IOException(result!=null && result.code=="ValueError"?
                                     "译文不完整，已停止。请缩短单句或关闭极速模式重试。":
-                                    "极速模型无法运行。请检查显存或关闭极速模式重试。");
+                                    "请关闭极速模式后重试。");
                             return result;
                         }catch(Exception){
                             cancellation.ThrowIfCancellationRequested();
-                            if(timeout.IsCancellationRequested)throw new IOException("极速模型等待超时，已释放。");
+                            if(timeout.IsCancellationRequested)throw new IOException("响应超时，请重试。");
                             throw;
                         }
                     }

@@ -1,0 +1,15 @@
+{"warm_from_show_ms":1062,"ready":true}
+{"sample":"zh-en-0","first":9,"end":301,"chars":13755,"han":10000,"lines":292,"rendered_chars":37524,"route":"zh-en","worker_ms":734.98,"window_ms":820.8,"warnings":44,"complete":true}
+{"sample":"zh-en-1","first":306,"end":605,"chars":12653,"han":10000,"lines":299,"rendered_chars":36543,"route":"zh-en","worker_ms":620.42,"window_ms":674.33,"warnings":18,"complete":true}
+{"sample":"zh-en-2","first":710,"end":994,"chars":12569,"han":10000,"lines":284,"rendered_chars":36493,"route":"zh-en","worker_ms":491.28,"window_ms":542.79,"warnings":6,"complete":true}
+{"sample":"zh-fr-0","first":9,"end":301,"chars":13755,"han":10000,"lines":292,"rendered_chars":41147,"route":"zh-en + en-fr","worker_ms":578.66,"window_ms":643.01,"warnings":47,"complete":true}
+{"sample":"zh-es-0","first":9,"end":301,"chars":13755,"han":10000,"lines":292,"rendered_chars":40267,"route":"zh-en + en-es","worker_ms":568.62,"window_ms":632.55,"warnings":47,"complete":true}
+{"sample":"en-zh-0","first":207,"end":291,"chars":10000,"han":0,"lines":84,"rendered_chars":3125,"route":"en-zh","worker_ms":294.05,"window_ms":342.63,"warnings":3,"complete":true}
+{"sample":"en-fr-0","first":207,"end":291,"chars":10000,"han":0,"lines":84,"rendered_chars":11477,"route":"en-fr","worker_ms":134.43,"window_ms":154.84,"warnings":0,"complete":true}
+{"sample":"en-es-0","first":207,"end":291,"chars":10000,"han":0,"lines":84,"rendered_chars":10899,"route":"en-es","worker_ms":145.23,"window_ms":164.87,"warnings":2,"complete":true}
+{"sample":"fr-zh-0","first":157,"end":235,"chars":10000,"han":0,"lines":78,"rendered_chars":2760,"route":"fr-en + en-zh","worker_ms":381.81,"window_ms":416.62,"warnings":2,"complete":true}
+{"sample":"fr-en-0","first":157,"end":235,"chars":10000,"han":0,"lines":78,"rendered_chars":8864,"route":"fr-en","worker_ms":94.31,"window_ms":111.56,"warnings":1,"complete":true}
+{"sample":"fr-es-0","first":157,"end":235,"chars":10000,"han":0,"lines":78,"rendered_chars":9565,"route":"fr-en + en-es","worker_ms":235.57,"window_ms":275.46,"warnings":1,"complete":true}
+{"sample":"es-zh-0","first":169,"end":244,"chars":10000,"han":0,"lines":75,"rendered_chars":2525,"route":"es-en + en-zh","worker_ms":361.3,"window_ms":386.35,"warnings":5,"complete":true}
+{"sample":"es-en-0","first":169,"end":244,"chars":10000,"han":0,"lines":75,"rendered_chars":8923,"route":"es-en","worker_ms":95.28,"window_ms":121.91,"warnings":1,"complete":true}
+{"sample":"es-fr-0","first":169,"end":244,"chars":10000,"han":0,"lines":75,"rendered_chars":9867,"route":"es-en + en-fr","worker_ms":236.99,"window_ms":254.13,"warnings":1,"complete":true}

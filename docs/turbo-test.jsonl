@@ -1,0 +1,27 @@
+{"warm_from_show_ms":1095,"ready":true}
+{"sample":"han-a","han":10000,"chars":13173,"lines":289,"rendered_chars":37182,"route":"zh-en","worker_ms":613.45,"window_ms":702.33,"warnings":22,"empty":0}
+{"sample":"han-b","han":10000,"chars":12655,"lines":288,"rendered_chars":36373,"route":"zh-en","worker_ms":528.82,"window_ms":637.59,"warnings":13,"empty":0}
+{"sample":"char-a","han":7556,"chars":10000,"lines":222,"rendered_chars":28080,"route":"zh-en","worker_ms":501.88,"window_ms":549.21,"warnings":16,"empty":0}
+{"sample":"char-b","han":7876,"chars":10000,"lines":228,"rendered_chars":28848,"route":"zh-en","worker_ms":456.44,"window_ms":551.41,"warnings":13,"empty":0}
+{"sample":"mix-1","han":10000,"chars":12839,"lines":292,"rendered_chars":37857,"route":"zh-en","worker_ms":649.73,"window_ms":759.7,"warnings":12,"empty":0}
+{"sample":"mix-2","han":10000,"chars":12600,"lines":283,"rendered_chars":37243,"route":"zh-en","worker_ms":622.16,"window_ms":743.85,"warnings":20,"empty":0}
+{"sample":"mix-3","han":10000,"chars":13107,"lines":295,"rendered_chars":37461,"route":"zh-en","worker_ms":622.72,"window_ms":744.29,"warnings":22,"empty":0}
+{"sample":"mix-4","han":10000,"chars":12867,"lines":288,"rendered_chars":37146,"route":"zh-en","worker_ms":591.51,"window_ms":712.91,"warnings":22,"empty":0}
+{"sample":"mix-5","han":10000,"chars":12913,"lines":288,"rendered_chars":37060,"route":"zh-en","worker_ms":588.32,"window_ms":701.08,"warnings":21,"empty":0}
+{"sample":"mix-6","han":10000,"chars":12669,"lines":292,"rendered_chars":37824,"route":"zh-en","worker_ms":513.59,"window_ms":638.01,"warnings":18,"empty":0}
+{"sample":"mix-7","han":10000,"chars":12682,"lines":280,"rendered_chars":37080,"route":"zh-en","worker_ms":557.02,"window_ms":682.47,"warnings":19,"empty":0}
+{"sample":"mix-8","han":10000,"chars":12768,"lines":284,"rendered_chars":36984,"route":"zh-en","worker_ms":569.76,"window_ms":636.14,"warnings":15,"empty":0}
+{"sample":"continuous","han":10000,"chars":12081,"rendered_chars":36100,"route":"zh-en","worker_ms":511.5,"window_ms":567}
+{"sample":"reports","chars":10000,"han":8305,"lines":258,"ordered":258,"window_ms":477,"route":"zh-en"}
+{"pair":"zh-en","route":"zh-en","result":"The library will be open tomorrow morning."}
+{"pair":"zh-fr","route":"zh-en + en-fr","result":"La bibliothèque sera ouverte demain matin."}
+{"pair":"zh-es","route":"zh-en + en-es","result":"La biblioteca estará abierta mañana por la mañana."}
+{"pair":"en-zh","route":"en-zh","result":"图书馆明天早上开馆"}
+{"pair":"en-fr","route":"en-fr","result":"La bibliothèque ouvrira demain matin."}
+{"pair":"en-es","route":"en-es","result":"La biblioteca abrirá mañana por la mañana."}
+{"pair":"fr-zh","route":"fr-en + en-zh","result":"图书馆明天早上开馆"}
+{"pair":"fr-en","route":"fr-en","result":"The library will open tomorrow morning."}
+{"pair":"fr-es","route":"fr-en + en-es","result":"La biblioteca abrirá mañana por la mañana."}
+{"pair":"es-zh","route":"es-en + en-zh","result":"图书馆明天早上开馆"}
+{"pair":"es-en","route":"es-en","result":"The library will open tomorrow morning."}
+{"pair":"es-fr","route":"es-en + en-fr","result":"La bibliothèque ouvrira demain matin."}

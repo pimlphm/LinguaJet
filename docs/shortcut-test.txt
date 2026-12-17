@@ -1,0 +1,78 @@
+PASS single copy
+PASS 600 ms inclusive, first counter retained
+PASS third tap ignored
+PASS new double copy after cooldown
+PASS expired after 600 ms
+PASS same foreground window required
+PASS holding C is one press
+PASS plain C
+PASS shift/alt/windows modifier
+PASS intervening key
+PASS two complete Ctrl+C strokes
+PASS message clock wraparound
+PASS missing foreground
+PASS existing preferences default on
+PASS disable persists independently
+PASS English / Chinese toggle
+PASS honor target unless identical
+PASS Windows raw keyboard and mouse registrations coexist
+PASS turning off Ctrl+CC leaves mouse registered
+PASS mouse unregister
+PASS unchanged clipboard never read
+PASS other foreground never read
+PASS missing counter
+PASS write during read
+PASS foreground change during read
+PASS ignore missing, blank or overlong text
+PASS ignore missing, blank or overlong text
+PASS ignore missing, blank or overlong text
+PASS disabled shortcut
+PASS abort when focus moves
+PASS stale clipboard times out
+PASS two distinct C presses
+PASS late copy accepted once and replaces prior draft
+PASS restored minimized window
+PASS remote preview requires explicit send
+PASS undo restores prior draft
+PASS disposal cancels in-flight gesture
+ShortcutTest: 37 passed
+PASS single copy
+PASS 600 ms inclusive, first counter retained
+PASS third tap ignored
+PASS new double copy after cooldown
+PASS expired after 600 ms
+PASS same foreground window required
+PASS holding C is one press
+PASS plain C
+PASS shift/alt/windows modifier
+PASS intervening key
+PASS two complete Ctrl+C strokes
+PASS message clock wraparound
+PASS missing foreground
+PASS existing preferences default on
+PASS disable persists independently
+PASS English / Chinese toggle
+PASS honor target unless identical
+PASS Windows raw keyboard and mouse registrations coexist
+PASS turning off Ctrl+CC leaves mouse registered
+PASS mouse unregister
+PASS unchanged clipboard never read
+PASS other foreground never read
+PASS missing counter
+PASS write during read
+PASS foreground change during read
+PASS ignore missing, blank or overlong text
+PASS ignore missing, blank or overlong text
+PASS ignore missing, blank or overlong text
+PASS disabled shortcut
+PASS abort when focus moves
+PASS stale clipboard times out
+PASS GPU ready
+PASS two distinct C presses
+PASS late copy accepted once and replaces prior draft
+PASS restored minimized window
+Ctrl+CC fixture to window: 161 ms. The library will be open tomorrow morning.
+PASS automatic local translation
+PASS reverse direction on next gesture
+PASS disposal cancels in-flight gesture
+ShortcutTest: 38 passed

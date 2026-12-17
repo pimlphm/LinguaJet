@@ -1,0 +1,26 @@
+{
+  "name": "LinguaJet",
+  "description": "受 Skydive 和 Computer Use 启发的 Windows 本地语音翻译器。Ctrl+CC 划词翻译，右键朗读。预热后万汉字中译英草译实测低于 1 秒（RTX 3050 Laptop）。Local-first AI translator with speech-to-text, read-aloud, CTranslate2, Ollama, HY-MT and optional DeepL or OpenAI-compatible APIs.",
+  "topics": [
+    "translator",
+    "offline-translation",
+    "speech-translation",
+    "speech-to-text",
+    "text-to-speech",
+    "voice-typing",
+    "local-first",
+    "local-llm",
+    "ollama",
+    "hunyuan",
+    "gguf",
+    "openai-compatible",
+    "deepl",
+    "windows",
+    "wpf",
+    "computer-use",
+    "open-skydive",
+    "ctranslate2",
+    "machine-translation",
+    "on-device-ai"
+  ]
+}

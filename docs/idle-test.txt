@@ -1,0 +1,10 @@
+In the afternoon, the boat leaves the dock.
+There are 23 passengers on board.
+Idle start: 2026-12-17T10:17:56
+Released: 2026-12-17T10:19:58
+Next translation: The library will be open tomorrow morning.
+In the afternoon, the boat leaves the dock.
+There are 23 passengers on board.
+Idle start: 2026-12-17T10:20:01
+Still warm: 2026-12-17T10:22:03
+Next translation: The library will be open tomorrow morning.

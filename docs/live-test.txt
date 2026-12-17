@@ -1,0 +1,16 @@
+PASS ready for automatic local translation
+PASS no intermediate request while typing
+PASS no intermediate request while typing
+PASS no intermediate request while typing
+PASS no intermediate request while typing
+Final edit to English result: 396 ms
+PASS one result after final keystroke
+PASS target change retranslated unchanged text
+PASS changing languages preserved the original
+PASS input remains editable during inference
+PASS no stale translation or duplicate after a mid-flight edit
+PASS clearing input clears output immediately
+PASS cleared text stays clear after cancellation
+PASS clear cancels pending debounce
+PASS automatic translation resumes after clearing
+LiveTest: 14 passed

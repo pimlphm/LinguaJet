@@ -1,4 +1,4 @@
-LinguaJet 轻译 1.1.0  |  Windows x64  |  .NET Framework 4.8
+LinguaJet 轻译 1.1.1  |  Windows x64  |  .NET Framework 4.8
 中文说明  ·  English below
 
 第一次翻译
@@ -14,7 +14,7 @@ LinguaJet 轻译 1.1.0  |  Windows x64  |  .NET Framework 4.8
                   “极速”支持中、英、法、西互译。非英语之间经过英语中转。
 
 选中文到英语，在左栏输入“明天见。”，再把“明天”改成“周五”。
-本地模式默认开启实时翻译，稍停片刻右栏就会更新，无需点翻译按钮。
+在设置里切换界面语言和实时翻译。默认开启实时翻译，稍停片刻右栏就会更新，无需点翻译按钮。
 首次加载模型可能较慢。Ctrl+Enter 可立即重译，Esc 可取消翻译或停止朗读。
 
   Ctrl+CC    保持轻译运行或最小化。在其他应用中选中文字，按住 Ctrl，
@@ -29,8 +29,8 @@ LinguaJet 轻译 1.1.0  |  Windows x64  |  .NET Framework 4.8
   PDF        执行命令 C。只处理文字版 PDF 可去掉 -Ocr。请使用无密码、
              无数字签名的副本。OCR 支持简体中文、英语、法语和西班牙语。
   定制声音   命令 D 需要 64 位 Python 3.11 或 3.12，建议预留 5 GB。
-             在“设置 → 定制声音”导入本人或已获授权的 1–30 秒 PCM WAV
-             录音（最多 20 MiB）。可选填录音原文，仅本次运行有效。
+             在“设置 → 语音 → 定制声音”导入本人或已获授权的 1–30 秒 PCM WAV
+             录音（最多 20 MiB）。可选填录音原文，仅本次运行有效。此功能为实验版。
   自建服务   可用本机 Ollama，也可在设置中填写兼容 Chat Completions 的
              基础地址、模型名和密钥。远程服务使用 HTTPS，默认手动发送。
              开启远程实时翻译会自动发送编辑内容，可能计费。
@@ -52,7 +52,7 @@ are separate downloads. Pick one translation option to start.
                   Pairs without English use English as an intermediate step.
 
 Choose English to French. Type "See you tomorrow." on the left, then replace
-"tomorrow" with "on Friday". Local live translation is on by default. The right
+"tomorrow" with "on Friday". Change language and live translation in Settings. The right
 side updates after a short pause. First use may take longer while the model loads.
 Ctrl+Enter requests a fresh translation. Esc stops translation or speech.
 
@@ -69,8 +69,8 @@ Ctrl+Enter requests a fresh translation. Esc stops translation or speech.
 Optional features
   PDF        Run C. Omit -Ocr for text PDFs. Use unsigned, unencrypted copies.
              OCR supports Simplified Chinese, English, French and Spanish.
-  My voice   D requires 64-bit Python 3.11 or 3.12. Allow 5 GB of free space.
-             In Settings > Personal voice, import 1–30 seconds of PCM WAV
+  My voice   Experimental. D requires 64-bit Python 3.11 or 3.12. Allow 5 GB of free space.
+             In Settings > Voice > Personal voice, import 1–30 seconds of PCM WAV
              (up to 20 MiB). Use your own or an authorized voice. A matching
              transcript is optional. The voice selection lasts one session.
   Self-host  Use local Ollama or enter a Chat Completions-compatible base URL,
@@ -92,8 +92,8 @@ D   .\setup-voice.ps1
 
 项目与下载  |  Project and downloads
 https://github.com/pimlphm/LinguaJet
-https://github.com/pimlphm/LinguaJet/releases/tag/v1.1.0
-https://github.com/pimlphm/LinguaJet/tree/v1.1.0/docs
+https://github.com/pimlphm/LinguaJet/releases/tag/v1.1.1
+https://github.com/pimlphm/LinguaJet/tree/v1.1.1/docs
 https://ollama.com/download/windows
 
 联系  |  Contact    weikun.deng@cityu-dg.edu.cn

@@ -1,6 +1,6 @@
 {
   "name": "LinguaJet",
-  "description": "读论文、改一句、听一遍，从此不必再打开 DeepL。Ctrl+CC 划词、PDF/OCR、局部更新、右键朗读。预热后 10 万汉字中译英草译实测约 2 秒（RTX 3050 Laptop）。Local-first Windows translator inspired by Skydive and Computer Use. Academic translation, voice, Ollama & CTranslate2.",
+  "description": "选中文字，按 Ctrl+CC。改一句，只译一句。轻量桌面翻译，支持论文、PDF 和朗读。Local translation for Windows. Edit a sentence, hear it aloud, or translate a PDF.",
   "topics": [
     "translator",
     "offline-translation",
@@ -18,7 +18,7 @@
     "windows",
     "wpf",
     "computer-use",
-    "open-skydive",
+    "academic-translation",
     "ctranslate2",
     "machine-translation",
     "on-device-ai"

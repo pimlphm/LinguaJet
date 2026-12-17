@@ -17,7 +17,7 @@ param([switch]$Check)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Add-Type -AssemblyName System.IO.Compression
-$version = '1.1.0'
+$version = '1.1.1'
 $name = "LinguaJet-$version-windows-x64.zip"
 $out = Join-Path $PSScriptRoot 'bin\dist'
 $inputs = @(

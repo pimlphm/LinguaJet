@@ -1,0 +1,129 @@
+LinguaJet 语音验证记录
+======================
+
+Open Skydive 的语音交互启发了这里的会话管理和断句逻辑。
+本机用 Windows 桌面语音合成和识别，法语及西班牙语使用可选的 eSpeak NG。
+识别引擎只安装了中文。英文、法文和西班牙文识别均跳过。
+测试通过内存 WAV 回环验证“今天天气很好”，没有使用麦克风。
+自定义 WAV 回调由测试替身提供，只校验并发、音频格式和播放控制。
+第 10 轮另向 Windows 输出设备提交了 650 毫秒的全零 PCM，测试原位暂停和继续。
+下表为同一版本十次独立进程运行实测。时间单位为毫秒。
+WAV 耗时从发起短句合成到收到完整内存音频，已先运行 SSML 检查。
+结果未评测音色、自然度或真人克隆效果。
+
+复测
+    .\build.ps1 -Test
+    .\bin\VoiceTest.exe --silent-device
+
+round,wav_en_ms,wav_fr_ms,wav_es_ms,wav_zh_ms,asr_zh_ms,passed,run_ms
+1,109,119,80,69,455,32,3067
+2,82,94,92,78,425,32,3044
+3,75,90,93,94,429,32,3063
+4,108,110,83,92,409,32,3113
+5,80,113,104,77,427,32,3096
+6,67,107,93,103,410,32,2974
+7,89,107,91,76,444,32,3071
+8,74,107,84,87,437,32,2958
+9,87,108,93,85,405,32,3137
+10,71,113,88,77,427,34,4663
+
+第 10 轮完整日志
+In-memory voice verification, 2026-12-17 11:49:51 +08:00
+PASS WinMM held a 650 ms silent buffer for 750 ms
+PASS WinMM finished after resume, 1502 ms total
+PASS Selection language hints
+PASS Bounded lossless UTF-16 chunks
+PASS Selection stays text, punctuation controls SSML
+TTS zh/en  ASR zh
+PASS SSML question, emphasis and breaks zh, 302588 bytes, 217 ms
+PASS SSML question, emphasis and breaks en, 225796 bytes, 103 ms
+PASS Idle pause is a no-op
+  正在准备朗读…
+  正在朗读 · 中文 · WAV
+  已暂停朗读
+PASS Paused provider response stays silent and blocks next chunk
+  正在朗读
+  朗读完成
+PASS Background WAV provider resumes two chunks in order, 206 ms incl hold
+  正在准备朗读…
+  正在朗读 · 中文 · WAV
+  已暂停朗读
+  已停止语音
+PASS Stopped generation ignores late audio
+  正在准备朗读…
+  正在朗读 · 英语 · WAV
+  语音服务不可用，请检查音频设备及语音包。 请选择 PCM WAV 音频。
+PASS Invalid provider WAV rejected before playback
+PASS Playback state notifications for start, pause, resume, stop and failure
+  请先输入或选中文字。
+PASS No audio for empty input
+  正在准备朗读…
+  未安装xx朗读声音，请在 Windows 语言设置中添加对应的文本转语音包。
+PASS Missing synthesis voice explained
+  正在准备本地听写…
+  未安装xx听写引擎，请在 Windows 语言设置中添加对应的语音识别包。
+PASS Absent recognizer leaves microphone off
+  正在准备朗读…
+  正在朗读 · 英语
+  朗读完成
+PASS WAV en, 67050 bytes, 71 ms
+SKIP ASR en
+  正在准备朗读…
+  正在朗读 · 法语 · eSpeak NG
+  朗读完成
+PASS WAV fr, 52572 bytes, 113 ms
+SKIP ASR fr
+  正在准备朗读…
+  正在朗读 · 西班牙语 · eSpeak NG
+  朗读完成
+PASS WAV es, 48510 bytes, 88 ms
+SKIP ASR es
+  正在准备朗读…
+  正在朗读 · 中文
+  朗读完成
+PASS WAV zh, 104730 bytes, 77 ms
+  正在准备本地听写…
+  正在听写 · 中文，停顿后自动结束
+  听写完成，请核对原文。
+PASS One offline ASR final zh, 今天天气很好, 427 ms
+  正在准备朗读…
+  已暂停朗读
+PASS eSpeak NG is silent during early pause
+  正在朗读
+  朗读完成
+PASS eSpeak NG resumed, 383 ms incl hold
+PASS Audio output error reported
+PASS Microphone error releases recording state
+PASS Early second press avoids opening microphone
+PASS Eight seconds of PCM silence stops with no final
+  正在准备朗读…
+  正在朗读 · 中文
+  已暂停朗读
+PASS Native Windows synthesis paused
+  正在朗读
+  朗读完成
+PASS Native Windows synthesis resumed and finished, 173 ms
+  正在准备朗读…
+  正在朗读 · 中文
+  已暂停朗读
+  已停止语音
+PASS Stop clears a paused native session
+  正在准备朗读…
+  正在朗读 · 中文
+  朗读完成
+  正在准备朗读…
+  正在朗读 · 中文
+  朗读完成
+PASS Multi-part WAV continues beyond first chunk
+  正在准备朗读…
+  正在朗读 · 中文
+  已停止语音
+  正在准备朗读…
+  正在朗读 · 中文
+  朗读完成
+PASS Cancel and restart; rate clamped
+  正在准备本地听写…
+  已停止语音
+PASS Immediate mic cancellation
+PASS All callbacks dispatched to UI
+Elapsed 4663 ms

@@ -1,0 +1,26 @@
+PASS ready for automatic local translation
+PASS no intermediate request while typing
+PASS no intermediate request while typing
+PASS no intermediate request while typing
+PASS no intermediate request while typing
+Final edit to English result: 411 ms
+PASS one result after final keystroke
+PASS target change retranslated unchanged text
+PASS changing languages preserved the original
+PASS input remains editable during inference
+PASS reverting a mid-flight edit keeps the last correct result without a redraw
+PASS clearing input clears output immediately
+PASS cleared text stays clear after cancellation
+PASS clear cancels pending debounce
+PASS automatic translation resumes after clearing
+PASS unchanged sentences stay visible while editing
+PASS patch retained both surrounding translated sentences
+PASS layout-only edits need no model call
+PASS deletion needs no model call
+PASS insertion translates only the new sentence
+PASS punctuation updates one merged unit
+LiveTest: 20 passed
+Edited one line of 2964 in 342 ms including debounce. 2963 other lines unchanged. Largest removal 126 characters.
+Under 3 seconds, including paste assignment and layout: 10/10
+Edited one line of 2964 in 358 ms including debounce. 2963 other lines unchanged. Largest removal 126 characters.
+Under 3 seconds, including paste assignment and layout: 10/10

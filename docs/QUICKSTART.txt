@@ -1,0 +1,99 @@
+LinguaJet 轻译 1.1.0  |  Windows x64  |  .NET Framework 4.8
+中文说明  ·  English below
+
+第一次翻译
+----------
+完整解压到可写目录。压缩包未签名，请核对发布页的 SHA256SUMS。
+主程序不含模型或第三方运行库。先选一种本地翻译方式。
+
+  已装 Ollama     启动本机服务，运行 bin\LinguaJet.exe。在“设置”中选择
+                  Ollama 和本机模型，保存。可用 ollama list 查看模型名。
+  想用小模型      启动 Ollama，执行下方命令 A，再选 linguajet-hymt:1.8b。
+                  导入时需约 2.3 GB 空间。
+  有 NVIDIA 显卡  已有 CUDA 12 运行库时，执行命令 B 后打开轻译。
+                  “极速”支持中、英、法、西互译。非英语之间经过英语中转。
+
+选中文到英语，在左栏输入“明天见。”，再把“明天”改成“周五”。
+本地模式默认开启实时翻译，稍停片刻右栏就会更新，无需点翻译按钮。
+首次加载模型可能较慢。Ctrl+Enter 可立即重译，Esc 可取消翻译或停止朗读。
+
+  Ctrl+CC    保持轻译运行或最小化。在其他应用中选中文字，按住 Ctrl，
+             600 毫秒内按两次 C，唤醒并翻译。单次复制照常使用。
+  划词朗读   右击选区，在提示中选择朗读。部分应用不支持读取选区。
+             在轻译里点任意一栏的“朗读”，再点可暂停或继续。
+  F6         开始或结束单句听写。普通朗读和听写使用 Windows 桌面语音包。
+  Ctrl+O     打开 UTF-8 TXT 或 PDF，也可将单个文件拖入窗口。译文另存
+             在原文件旁，例如 report.zh.pdf。请复核版面、数字和扫描识别结果。
+
+按需安装
+  PDF        执行命令 C。只处理文字版 PDF 可去掉 -Ocr。请使用无密码、
+             无数字签名的副本。OCR 支持简体中文、英语、法语和西班牙语。
+  定制声音   命令 D 需要 64 位 Python 3.11 或 3.12，建议预留 5 GB。
+             在“设置 → 定制声音”导入本人或已获授权的 1–30 秒 PCM WAV
+             录音（最多 20 MiB）。可选填录音原文，仅本次运行有效。
+  自建服务   可用本机 Ollama，也可在设置中填写兼容 Chat Completions 的
+             基础地址、模型名和密钥。远程服务使用 HTTPS，默认手动发送。
+             开启远程实时翻译会自动发送编辑内容，可能计费。
+
+
+First translation
+-----------------
+Check the ZIP against SHA256SUMS on the release page. This build is unsigned.
+Extract the entire archive to a writable folder. Models and third-party runtimes
+are separate downloads. Pick one translation option to start.
+
+  Local Ollama    Start Ollama, run bin\LinguaJet.exe and open Settings.
+                  Choose Ollama and an installed model. Save your changes.
+                  Run ollama list to see the exact model names.
+  Small model     Start Ollama, run A below and select linguajet-hymt:1.8b.
+                  Allow about 2.3 GB of free space during import.
+  NVIDIA GPU      With CUDA 12 libraries installed, run B before launching.
+                  Fast mode supports Chinese, English, French and Spanish.
+                  Pairs without English use English as an intermediate step.
+
+Choose English to French. Type "See you tomorrow." on the left, then replace
+"tomorrow" with "on Friday". Local live translation is on by default. The right
+side updates after a short pause. First use may take longer while the model loads.
+Ctrl+Enter requests a fresh translation. Esc stops translation or speech.
+
+  Ctrl+CC    Keep LinguaJet running or minimized. Select text in another app,
+             hold Ctrl and tap C twice within 600 ms. One tap still copies.
+  Listen     Right-click selected text to request speech in supported apps.
+             In either pane, click Listen, then click again to pause or resume.
+  F6         Start or end dictation for one sentence. Standard speech features
+             use installed Windows desktop voices and recognition packs.
+  Ctrl+O     Open one UTF-8 TXT or PDF, or drop it into the window. The new
+             file appears beside the original, for example report.fr.pdf.
+             Review layout, numbers and OCR results before sharing.
+
+Optional features
+  PDF        Run C. Omit -Ocr for text PDFs. Use unsigned, unencrypted copies.
+             OCR supports Simplified Chinese, English, French and Spanish.
+  My voice   D requires 64-bit Python 3.11 or 3.12. Allow 5 GB of free space.
+             In Settings > Personal voice, import 1–30 seconds of PCM WAV
+             (up to 20 MiB). Use your own or an authorized voice. A matching
+             transcript is optional. The voice selection lasts one session.
+  Self-host  Use local Ollama or enter a Chat Completions-compatible base URL,
+             model name and key in Settings. Remote services require HTTPS.
+             Sending is manual by default. Enabling live translation sends
+             edits to the selected service and may incur charges.
+
+
+安装命令  |  Setup commands
+--------------------------
+关闭轻译，在解压目录打开 PowerShell。只执行所需命令，首次安装须联网。
+Close LinguaJet. In PowerShell at the extracted root, run only the commands
+you need. First-time setup requires internet access.
+
+A   .\setup-small.ps1
+B   .\setup-turbo.ps1 -AllLanguages
+C   .\setup-pdf.ps1 -Ocr
+D   .\setup-voice.ps1
+
+项目与下载  |  Project and downloads
+https://github.com/pimlphm/LinguaJet
+https://github.com/pimlphm/LinguaJet/releases/tag/v1.1.0
+https://github.com/pimlphm/LinguaJet/tree/v1.1.0/docs
+https://ollama.com/download/windows
+
+联系  |  Contact    weikun.deng@cityu-dg.edu.cn

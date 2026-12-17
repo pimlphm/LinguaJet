@@ -4,7 +4,7 @@
 
 ## 推荐的仓库介绍
 
-> 受 Skydive 和 Computer Use 启发的 Windows 本地语音翻译器。Ctrl+CC 划词翻译，右键朗读。预热后万汉字中译英草译实测低于 1 秒（RTX 3050 Laptop）。Local-first AI translator with speech-to-text, read-aloud, CTranslate2, Ollama, HY-MT and optional DeepL or OpenAI-compatible APIs.
+> 读论文、改一句、听一遍，从此不必再打开 DeepL。Ctrl+CC 划词、PDF/OCR、局部更新、右键朗读。预热后 10 万汉字中译英草译实测约 2 秒（RTX 3050 Laptop）。Local-first Windows translator inspired by Skydive and Computer Use. Academic translation, voice, Ollama & CTranslate2.
 
 建议优先选用与现有功能对应的 GitHub Topics。
 

@@ -1,0 +1,5 @@
+100,000 Han, 2964 unique lines, 128413 UTF-16 units, sha256 03a088dc53be8ce4294271950b78e571cb0724155c0c0a024e5f4236893b7bcf
+{"ok": true, "route": ["zh-en"], "counts": [[3273, 85173]], "warnings": 313, "elapsed": 1841.77, "lines": 2964, "output_chars": 377532}
+zh-en.jsonl {"rows": 1012, "source_chars": 43248, "chrf2": 51.548, "mean_sentence_chrf2": 51.315, "empty": 0, "repeated": 11}
+holdout.jsonl {"rows": 997, "source_chars": 42179, "chrf2": 51.726, "mean_sentence_chrf2": 51.218, "empty": 0, "repeated": 7}
+FLORES combined {"rows": 2009, "source_chars": 85427, "chrf2": 51.634, "mean_sentence_chrf2": 51.267, "empty": 0, "repeated": 18}

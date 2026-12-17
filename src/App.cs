@@ -76,14 +76,42 @@ namespace LinguaJet {
         string L(string terms){return terms.Split('|')[options.Language];}
         string Source {get{return codes[Math.Max(0,from.SelectedIndex)];}}
         string Target {get{return codes[Math.Max(0,to.SelectedIndex+1)];}}
-        void Message(string s){s=Localized(s);status.Text=s;status.ToolTip=s;}
+        readonly DispatcherTimer dismiss=new DispatcherTimer{Interval=TimeSpan.FromSeconds(4)};
+        void Quiet(string s){
+            dismiss.Stop();
+            C<Border>("Notice").Visibility=Visibility.Collapsed;
+            status.Text=Localized(s);
+        }
+        void Message(string s){
+            Quiet(s);
+            if(String.IsNullOrWhiteSpace(s))return;
+            C<Border>("Notice").Visibility=Visibility.Visible;
+            if(!listening)dismiss.Start();
+        }
+        void VoiceMessage(string s){
+            if(s=="已停止语音" || s=="朗读完成" || s=="已暂停朗读" || s.StartsWith("正在朗读") || s=="正在准备朗读…")Quiet(s);
+            else Message(s);
+        }
+        void Icon(string name,string path,string label,bool caption=false){
+            var button=B(name);
+            var panel=new StackPanel{Orientation=Orientation.Horizontal};
+            var icon=new System.Windows.Shapes.Path{Data=Geometry.Parse(path),Stroke=button.Foreground,
+                StrokeThickness=1.65,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,
+                StrokeEndLineCap=PenLineCap.Round,Width=20,Height=20,VerticalAlignment=VerticalAlignment.Center};
+            panel.Children.Add(icon);
+            if(caption)panel.Children.Add(new TextBlock{Text=label,Margin=new Thickness(7,0,0,0),VerticalAlignment=VerticalAlignment.Center});
+            button.Content=panel;button.ToolTip=label;
+            AutomationProperties.SetName(button,label);
+        }
         TextBox playback;
         void AudioLabels(){
             foreach(var box in new[]{input,output}){
-                string label=playback==box && voice.Speaking?
-                    (voice.Paused?L("▷  继续|▷  Resume|▷  Reprendre|▷  Seguir"):L("Ⅱ  暂停|Ⅱ  Pause|Ⅱ  Pause|Ⅱ  Pausa")):
-                    L("▷  朗读|▷  Listen|▷  Écouter|▷  Escuchar");
-                B(box==input?"ReadIn":"ReadOut").Content=label;
+                bool active=playback==box && voice.Speaking;
+                string name=box==input?"ReadIn":"ReadOut";
+                B(name).Visibility=active || box.Text.Length>0?Visibility.Visible:Visibility.Collapsed;
+                if(!active)Icon(name,"M2,7 H5 L10,3 V17 L5,13 H2 Z M13,7 Q16,10 13,13 M16,4 Q21,10 16,16",L("朗读|Listen|Écouter|Escuchar"),true);
+                else if(voice.Paused)Icon(name,"M5,3 L17,10 L5,17 Z",L("继续|Resume|Reprendre|Seguir"),true);
+                else Icon(name,"M6,4 H8 V16 H6 Z M12,4 H14 V16 H12 Z",L("暂停|Pause|Pause|Pausa"),true);
             }
         }
         void Read(TextBox box){
@@ -156,11 +184,7 @@ namespace LinguaJet {
                 reader=new SelectionReader(s=>{playback=input;voice.Speak(s,"auto",options.Speed);},OnExternalText,options.Language);
                 reader.Start();
             }catch(Exception){if(reader!=null)reader.Dispose();reader=null;Message("无法开启跨应用右键朗读，窗口内仍可用。");}
-            var hints=new List<string>();
-            if(shortcut!=null)hints.Add(L("Ctrl + C C  划词翻译|Ctrl + C C  Translate|Ctrl + C C  Traduire|Ctrl + C C  Traducir"));
-            if(reader!=null)hints.Add(L("右键朗读|Right-click to listen|Lecture au clic droit|Leer con clic derecho"));
-            T("SelectionState").Text=hints.Count>0?"●  "+String.Join("    ·    ",hints):"";
-            T("SelectionState").ToolTip=shortcut!=null?L("选中文字，按住 Ctrl 连按两次 C，唤醒轻译。|Select text, hold Ctrl and press C twice.|Sélectionnez du texte et appuyez deux fois sur C avec Ctrl.|Selecciona texto y pulsa C dos veces con Ctrl."):"";
+
         }
         void Save(){try{options.Save();}catch(Exception){Message("设置仅在当前会话生效。");}}
         void Labels(){
@@ -174,15 +198,15 @@ namespace LinguaJet {
             from.ItemsSource=languages;to.ItemsSource=languages.Skip(1).ToArray();
             from.SelectedIndex=oldFrom<0?0:oldFrom;
             to.SelectedIndex=oldTo<0?1:oldTo;
-            B("Files").Content=L("翻译文件|Translate file|Traduire un fichier|Traducir archivo");
+            Icon("Files","M4,2 H12 L16,6 V18 H4 Z M11,2 V7 H16 M7,11 H13 M7,14 H11",L("翻译文件|Translate file|Traduire un fichier|Traducir archivo"));
             B("Files").ToolTip=L("拖入 PDF 或 TXT，也可按 Ctrl + O|Drop a PDF or TXT, or press Ctrl + O|Déposez un PDF ou TXT, ou Ctrl + O|Suelta PDF o TXT, o pulsa Ctrl + O");
             B("Settings").Content=L("设置|Settings|Réglages|Ajustes");
-            B("Swap").ToolTip=L("互换语言与译文|Swap languages|Inverser les langues|Intercambiar idiomas");
+            Icon("Swap","M2,6 H18 L14,2 M18,14 H2 L6,18",L("互换语言与译文|Swap languages|Inverser les langues|Intercambiar idiomas"));
             AudioLabels();
-            B("Erase").Content=L("清空|Clear|Effacer|Borrar");
-            B("Copy").Content=L("复制译文|Copy|Copier|Copiar");
+            Icon("Erase","M5,5 L15,15 M5,15 L15,5",L("清空|Clear|Effacer|Borrar"));
+            Icon("Copy","M7,7 H17 V18 H7 Z M4,13 H3 V2 H13 V4",L("复制|Copy|Copier|Copiar"),true);
 
-            T("HintIn").Text=L("输入、粘贴或口述原文…|Type, paste or dictate…|Écrivez, collez ou dictez…|Escribe, pega o dicta…");
+            T("HintIn").Text=L("输入文字或拖入文件|Type or drop a file|Écrivez ou déposez un fichier|Escribe o suelta un archivo");
             T("HintOut").Text=L("译文|Translation|Traduction|Traducción");
             AutomationProperties.SetName(input,T("HintIn").Text);
             AutomationProperties.SetName(output,T("HintOut").Text);
@@ -209,8 +233,7 @@ namespace LinguaJet {
             b.Visibility=Turbo.Installed && profile.Provider=="Ollama"?Visibility.Visible:Visibility.Collapsed;
             b.Content=CanAccelerate?L("极速|Fast|Rapide|Rápido"):L("学术|Academic|Académique|Académico");
             b.ToolTip=L("切换极速与学术翻译|Switch between fast and academic translation|Changer de mode de traduction|Cambiar modo de traducción");
-            b.Background=CanAccelerate?Brushes.Teal:Brushes.White;
-            b.Foreground=CanAccelerate?Brushes.White:Brushes.Teal;
+
             if(CanAccelerate){
                 string src=ResolveSource(input.Text);
                 bool ok=Turbo.Supports(src,Target);
@@ -235,7 +258,7 @@ namespace LinguaJet {
                 Message(L("此方向将使用 Ollama。|Ollama for this direction.|Traduction par Ollama.|Se usará Ollama."));
                 return;
             }
-            Message(L("准备中…|Getting ready…|Préparation…|Preparando…"));
+            Quiet(L("准备中…|Getting ready…|Préparation…|Preparando…"));
             try{
                 await Task.Run(()=>turbo.Request(src,dst,null,CancellationToken.None));
                 if(id!=generation || closing || job!=null)return;
@@ -244,7 +267,7 @@ namespace LinguaJet {
                     return;
                 }
                 hotRoute=src+"-"+dst;hot=true;
-                Message(L("拖入 PDF 或 TXT 即可翻译|Drop a PDF or TXT to translate|Déposez un PDF ou TXT à traduire|Suelta un PDF o TXT para traducir"));
+                Quiet(L("拖入 PDF 或 TXT 即可翻译|Drop a PDF or TXT to translate|Déposez un PDF ou TXT à traduire|Suelta un PDF o TXT para traducir"));
             }catch(Exception){
                 if(id!=generation || closing || job!=null)return;
                 Message(L("请关闭极速模式重试。|Turn off Fast mode and retry.|Désactivez le mode rapide.|Desactiva el modo rápido."));
@@ -257,10 +280,13 @@ namespace LinguaJet {
             B("Badge").ToolTip=profile.Endpoint;
             B("Badge").Visibility=local?Visibility.Collapsed:Visibility.Visible;
             TurboLabel();
-            Message(local?L("本机处理  ·  按需加载模型|On-device · Model loads on demand|Traitement local à la demande|Procesamiento local bajo demanda"):
+            Quiet(local?L("本机处理  ·  按需加载模型|On-device · Model loads on demand|Traitement local à la demande|Procesamiento local bajo demanda"):
                 L("原文将发送至 |Text goes to |Texte envoyé à |Texto enviado a ")+new Uri(profile.Endpoint).Host);
         }
-        void MicLabel(){B("Mic").Content=listening?L("结束听写|Finish|Terminer|Terminar"):L("语音输入   F6|Dictate   F6|Dicter   F6|Dictar   F6");}
+        void MicLabel(){
+            if(listening)Icon("Mic","M4,4 H16 V16 H4 Z",L("结束听写|Finish|Terminer|Terminar")+"  F6");
+            else Icon("Mic","M7,5 A3,3 0 0 1 13,5 V9 A3,3 0 0 1 7,9 Z M4,9 A6,6 0 0 0 16,9 M10,15 V18 M7,18 H13",L("听写|Dictate|Dicter|Dictar")+"  F6");
+        }
         void Edited(bool force=false){
             if(changing || closing || fileBusy)return;
             ++revision;
@@ -269,11 +295,11 @@ namespace LinguaJet {
             if(force || Live.IsChecked!=true || String.IsNullOrWhiteSpace(input.Text) || snapshot==null)ResetSnapshot();
             T("Progress").Text="";
             if(String.IsNullOrWhiteSpace(input.Text)){
-                Message(T("HintIn").Text);
+                Quiet("");
                 return;
             }
             if(Live.IsChecked==true){
-                Message(profile.Provider=="Ollama"?L("等待输入完成…|Waiting for input…|En attente…|Esperando…"):
+                Quiet(profile.Provider=="Ollama"?L("等待输入完成…|Waiting for input…|En attente…|Esperando…"):
                     L("自动发送至 |Auto-send to |Envoi automatique vers |Envío automático a ")+new Uri(profile.Endpoint).Host);
                 debounce.Start();
             }
@@ -290,16 +316,21 @@ namespace LinguaJet {
             }
             await Translate(true);
         }
+        readonly DispatcherTimer showCancel=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(350)};
         void UpdateButton(){
             bool busy=job!=null;
-            go.Content=busy?L("取消翻译|Cancel|Annuler|Cancelar"):L("翻译   Ctrl ↵|Translate   Ctrl ↵|Traduire   Ctrl ↵|Traducir   Ctrl ↵");
+            go.Content=busy?L("取消|Cancel|Annuler|Cancelar"):L("翻译|Translate|Traduire|Traducir");
+            go.ToolTip=busy?"Esc":"Ctrl + Enter";
             foreach(string n in new[]{"Settings","Badge","Swap","TurboMode"})B(n).IsEnabled=!busy;
             locale.IsEnabled=!busy;
             input.IsReadOnly=fileBusy;
             B("Files").IsEnabled=!busy&&!listening;
             Live.IsEnabled=from.IsEnabled=to.IsEnabled=B("Erase").IsEnabled=!fileBusy;
-            go.Visibility=busy||Live.IsChecked!=true?Visibility.Visible:Visibility.Collapsed;
+            showCancel.Stop();
+            go.Visibility=fileBusy || Live.IsChecked!=true?Visibility.Visible:Visibility.Collapsed;
+            if(busy && go.Visibility!=Visibility.Visible)showCancel.Start();
             B("Mic").IsEnabled=!busy;
+            T("Progress").Visibility=fileBusy?Visibility.Visible:Visibility.Collapsed;
             go.IsEnabled=!listening;
         }
         internal Desktop(bool test=false, string testModel=null, bool keepHot=false, bool live=false){
@@ -310,7 +341,10 @@ namespace LinguaJet {
                 View=(Window)XamlReader.Load(stream);
             from=C<ComboBox>("Source");to=C<ComboBox>("Target");locale=C<ComboBox>("Locale");
             input=C<TextBox>("Input");output=C<TextBox>("Output");go=B("Go");status=T("Status");
-            voice=new Voice(Message,s=>T("Preview").Text=s, s=>{
+            showCancel.Tick+=delegate{showCancel.Stop();if(job!=null)go.Visibility=Visibility.Visible;};
+            dismiss.Tick+=delegate{Quiet("");};
+            C<Border>("Notice").MouseDown+=delegate{Quiet("");};
+            voice=new Voice(VoiceMessage,s=>T("Preview").Text=s, s=>{
                 if(job!=null || closing)return;
                 input.AppendText((input.Text.Length>0?" ":"")+s);input.CaretIndex=input.Text.Length;input.ScrollToEnd();
             },record=>{listening=record;MicLabel();UpdateButton();});
@@ -335,7 +369,11 @@ namespace LinguaJet {
             T("Count").Text="0";
             input.TextChanged+=delegate(object sender,TextChangedEventArgs e){
                 debounce.Interval=TimeSpan.FromMilliseconds(e.Changes.Any(x=>x.AddedLength>=4000)?25:300);
+                input.VerticalScrollBarVisibility=input.Text.Length>=4000?ScrollBarVisibility.Visible:ScrollBarVisibility.Auto;
                 T("HintIn").Visibility=input.Text.Length==0?Visibility.Visible:Visibility.Collapsed;
+                B("Erase").Visibility=input.Text.Length==0?Visibility.Collapsed:Visibility.Visible;
+                T("Count").Visibility=input.Text.Length>=10000?Visibility.Visible:Visibility.Collapsed;
+                B("ReadIn").Visibility=input.Text.Length>0 || (voice.Speaking && playback==input)?Visibility.Visible:Visibility.Collapsed;
                 T("Count").Text=input.Text.Length.ToString("N0");
                 if(input.Text.Length>=10000){
                     int count=0;foreach(char c in input.Text)if(c>='\u3400' && c<='\u4dbf' || c>='\u4e00' && c<='\u9fff')count++;
@@ -355,7 +393,13 @@ namespace LinguaJet {
                     }));
                 }
             };
-            output.TextChanged+=delegate{ T("HintOut").Visibility=output.Text.Length==0?Visibility.Visible:Visibility.Collapsed; };
+            output.TextChanged+=delegate{
+                output.VerticalScrollBarVisibility=output.Text.Length>=4000?ScrollBarVisibility.Visible:ScrollBarVisibility.Auto;
+                bool any=output.Text.Length>0;
+                T("HintOut").Visibility=any?Visibility.Collapsed:Visibility.Visible;
+                B("Copy").Visibility=any?Visibility.Visible:Visibility.Collapsed;
+                B("ReadOut").Visibility=any || (voice.Speaking && playback==output)?Visibility.Visible:Visibility.Collapsed;
+            };
             SelectionChangedEventHandler reset=delegate{if(!changing){Edited(true);if(job==null && CanAccelerate)WarmTask=Warm();}};
             from.SelectionChanged+=reset;to.SelectionChanged+=reset;
             B("ReadIn").Click+=delegate{Read(input);};B("ReadOut").Click+=delegate{Read(output);};
@@ -400,7 +444,7 @@ namespace LinguaJet {
                 }else if(e.Key==Key.Escape){debounce.Stop();if(job!=null)job.Cancel();voice.Stop();if(personal!=null)personal.Release();}
                 else if(e.Key==Key.F6 && job==null && !e.IsRepeat){e.Handled=true;voice.ToggleMic(Source);}
             };
-            View.Closed+=delegate{closing=true;generation++;revision++;debounce.Stop();expiry.Stop();if(job!=null)job.Cancel();turbo.Dispose();if(shortcut!=null)shortcut.Dispose();if(reader!=null)reader.Dispose();voice.Dispose();if(personal!=null)personal.Dispose();};
+            View.Closed+=delegate{closing=true;showCancel.Stop();dismiss.Stop();generation++;revision++;debounce.Stop();expiry.Stop();if(job!=null)job.Cancel();turbo.Dispose();if(shortcut!=null)shortcut.Dispose();if(reader!=null)reader.Dispose();voice.Dispose();if(personal!=null)personal.Dispose();};
             if(testing){
                 View.IsHitTestVisible=false;
                 View.PreviewTextInput+=(s,e)=>e.Handled=true;
@@ -442,14 +486,14 @@ namespace LinguaJet {
                 var clock=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(80)};
                 clock.Tick+=delegate{if(initial!=revision || closing)return;flush();T("Progress").Text=current+"   "+watch.Elapsed.TotalSeconds.ToString("F1")+" s";};
                 clock.Start();
-                Message((p.Provider=="Ollama"?L("正在本机翻译，首次加载可能需要几秒钟…|Translating locally…|Traduction locale…|Traduciendo localmente…"):new Uri(p.Endpoint).Host));
+                Quiet((p.Provider=="Ollama"?L("正在本机翻译，首次加载可能需要几秒钟…|Translating locally…|Traduction locale…|Traduciendo localmente…"):new Uri(p.Endpoint).Host));
                 try{
                     if(automatic){
                         await Revise(text,p,useTurbo,resolved,initial,source.Token,total);
                         return;
                     }
                     if(useTurbo){
-                        Message(FastReady?L("翻译中…|Translating…|Traduction…|Traduciendo…"):L("正在加载本地极速模型…|Loading GPU model…|Chargement du modèle…|Cargando modelo…"));
+                        Quiet(FastReady?L("翻译中…|Translating…|Traduction…|Traduciendo…"):L("正在加载本地极速模型…|Loading GPU model…|Chargement du modèle…|Cargando modelo…"));
                         var data=await Task.Run(()=>turbo.Request(resolved,p.To,text,source.Token));
                         source.Token.ThrowIfCancellationRequested();
                         if(initial!=revision || closing)return;
@@ -461,7 +505,7 @@ namespace LinguaJet {
                         LastComputeMs=data.elapsed;
                         output.UpdateLayout();
                         T("Progress").Text=total.ElapsedMilliseconds+" ms";
-                        Message(LastRoute+"  ·  "+data.counts[0][0]+L(" 段| segments| segments| segmentos")+
+                        Quiet(LastRoute+"  ·  "+data.counts[0][0]+L(" 段| segments| segments| segmentos")+
                             (data.warnings>0?L("  ·  部分数字写法有变化，请核对|  ·  Check numbers|  ·  Vérifiez les chiffres|  ·  Revisa cifras"):
                             L("  ·  草译完成，请核对专名|  ·  Draft complete|  ·  Brouillon terminé|  ·  Borrador listo")));
                         return;
@@ -474,7 +518,7 @@ namespace LinguaJet {
                     if(initial!=revision || closing)return;
                     flush();if(output.SelectionLength==0)output.ScrollToHome();
                     T("Progress").Text=result.Total+" ms";
-                    Message(String.Format(L("已完成  ·  首字 {0} ms  ·  缓存 {1}/{2} 段|Done  ·  First text {0} ms  ·  Cache {1}/{2}|Terminé  ·  Début {0} ms  ·  Cache {1}/{2}|Listo  ·  Inicio {0} ms  ·  Caché {1}/{2}"),result.First,result.Hits,result.Segments));
+                    Quiet(String.Format(L("已完成  ·  首字 {0} ms  ·  缓存 {1}/{2} 段|Done  ·  First text {0} ms  ·  Cache {1}/{2}|Terminé  ·  Début {0} ms  ·  Cache {1}/{2}|Listo  ·  Inicio {0} ms  ·  Caché {1}/{2}"),result.First,result.Hits,result.Segments));
                 }catch(Exception ex){
                     if(initial!=revision || closing)return;
                     flush();
@@ -491,82 +535,7 @@ namespace LinguaJet {
                 }
             }
         }
-        void Settings(){
-            var dlg=new Window{Owner=View,WindowStartupLocation=WindowStartupLocation.CenterOwner,Title=B("Settings").Content.ToString(),
-                FontFamily=View.FontFamily,FontSize=14,Foreground=View.Foreground,Width=535,SizeToContent=SizeToContent.Height,
-                ResizeMode=ResizeMode.NoResize,Background=Brushes.White,ShowInTaskbar=false};
-            var stack=new StackPanel{Margin=new Thickness(24,8,24,24)};
-            dlg.MaxHeight=Math.Max(400,SystemParameters.WorkArea.Height-40);
-            dlg.Content=new ScrollViewer{Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
-            Action<string> label=s=>stack.Children.Add(new TextBlock{Text=L(s),Margin=new Thickness(0,12,0,6),TextWrapping=TextWrapping.Wrap});
-            label("翻译服务|Translation provider|Service de traduction|Servicio de traducción");
-            var providers=new[]{"Ollama","OpenAI","DeepL"};
-            var service=new ComboBox{ItemsSource=new[]{"Ollama  ·  "+L("本地模型|Local model|Modèle local|Modelo local"),"OpenAI-compatible  ·  Chat Completions","DeepL API  ·  Free / Pro"},SelectedIndex=Array.IndexOf(providers,profile.Provider)};
-            stack.Children.Add(service);
-            label("模型名称|Model name|Nom du modèle|Nombre del modelo");
-            var model=new ComboBox{IsEditable=true,IsTextSearchEnabled=false};
-            stack.Children.Add(model);
-            label("API 基础地址|API base URL|URL de base|URL base");
-            var url=new TextBox{Padding=new Thickness(6),FontFamily=new FontFamily("Segoe UI")};
-            stack.Children.Add(url);
-            label("API 密钥（仅本次运行）|API key (session only)|Clé API (cette session)|Clave API (solo esta sesión)");
-            var key=new PasswordBox{Padding=new Thickness(6)};
-            stack.Children.Add(key);
-            var note=new TextBlock{Margin=new Thickness(0,8,0,0),FontSize=13,TextWrapping=TextWrapping.Wrap,Foreground=Brushes.Teal};
-            stack.Children.Add(note);
-            Action show=delegate{
-                int i=service.SelectedIndex;
-                bool same=profile.Provider==providers[i];
-                model.ItemsSource=i==0?models:null;model.IsEnabled=i!=2;
-                model.Text=same?profile.Model:(i==0?options.Local:"");
-                url.IsEnabled=i!=0;
-                url.Text=same?profile.Endpoint:new[]{"http://127.0.0.1:11434","https://api.openai.com/v1","https://api-free.deepl.com"}[i];
-                key.IsEnabled=i!=0;key.Password=same?profile.Key:"";
-                note.Text=i==0?L("1.8B 权重约 1.1 GB，9B 约 5.6 GB。首次翻译时加载。|On demand. 1.8B uses less memory than 9B.|À la demande. 1.8B est plus léger que 9B.|Bajo demanda. 1.8B usa menos memoria que 9B."):
-                    L("外部接口默认手动发送。勾选“实时翻译”后自动发送编辑内容，可能计费。|Text is sent to this server. Restart returns to local mode.|Texte envoyé à ce serveur. Redémarrage en mode local.|El texto se envía a este servidor. Reinicio en modo local.");
-            };
-            service.SelectionChanged+=delegate{show();};show();
-            url.TextChanged+=delegate{key.Clear();};
-            dlg.Loaded+=async delegate{
-                try{
-                    var list=await Task.Run(()=>Engine.LocalModels());
-                    if(list.Length==0)return;
-                    models=list;
-                    if(service.SelectedIndex==0){string prev=model.Text;model.ItemsSource=list;model.Text=prev;}
-                }catch(Exception){if(service.SelectedIndex==0)note.Text=Localized("Ollama 未响应，可手动填写已安装的模型名称。");}
-            };
-            label("朗读语速    −5 … +5|Reading speed|Vitesse de lecture|Velocidad de lectura");
-            var speed=new Slider{Minimum=-5,Maximum=5,TickFrequency=1,IsSnapToTickEnabled=true,Value=options.Speed,AutoToolTipPlacement=System.Windows.Controls.Primitives.AutoToolTipPlacement.TopLeft};
-            stack.Children.Add(speed);
-            var sound=new Button{Content=L("定制声音  ·  导入 WAV|Personal voice  ·  Import WAV|Voix personnalisée  ·  Importer WAV|Voz personalizada  ·  Importar WAV"),Margin=new Thickness(0,12,0,0),Style=(Style)View.FindResource(typeof(Button)),Foreground=Brushes.Teal,Background=Brushes.White};
-            sound.Click+=delegate{AudioSettings(dlg);};
-            stack.Children.Add(sound);
-            var quick=new CheckBox{Content=L("Ctrl + C C  唤醒并翻译选中文字（按住 Ctrl 连按两次 C）|Ctrl + C C  Translate selection from any app|Ctrl + C C  Traduire le texte sélectionné|Ctrl + C C  Traducir el texto seleccionado"),IsChecked=options.DoubleCopy,Margin=new Thickness(0,14,0,0)};
-            stack.Children.Add(quick);
-            var outside=new CheckBox{Content=L("在其他应用中右键选区时，询问是否朗读|Offer reading on right-click in other apps|Proposer la lecture au clic droit dans les autres applis|Ofrecer lectura con clic derecho en otras aplicaciones"),IsChecked=options.Outside,Margin=new Thickness(0,14,0,16)};
-            stack.Children.Add(outside);
-            var keep=new CheckBox{Content=L("保持快速响应|Stay ready|Rester prêt|Mantener la respuesta rápida"),IsChecked=options.KeepHot,Margin=new Thickness(0,0,0,16)};
-            if(Turbo.Installed)stack.Children.Add(keep);
-            var save=new Button{Content=L("保存设置|Save|Enregistrer|Guardar"),Background=Brushes.Teal,Foreground=Brushes.White,Style=(Style)View.FindResource(typeof(Button)),IsDefault=true};
-            stack.Children.Add(save);
-            save.Click+=delegate{
-                var temp=new Profile{Provider=providers[service.SelectedIndex],Model=model.Text.Trim(),Endpoint=url.Text.Trim().TrimEnd('/'),Key=key.Password.Trim()};
-                try{temp.Validate();}catch(Exception e){note.Text=Localized(e.Message);return;}
-                debounce.Stop();
-                profile=temp;
-                Live.IsChecked=profile.Provider=="Ollama" && options.Live;
-                Live.ToolTip=profile.Provider=="Ollama"?L("停止输入约 0.3 秒后自动翻译|Translate after a short pause|Traduire après une pause|Traducir tras una pausa"):
-                    L("开启后会自动发送编辑内容至 |Send edits automatically to |Envoyer les modifications à |Enviar los cambios a ")+new Uri(profile.Endpoint).Host;
-                if(profile.Provider=="Ollama")options.Local=temp.Model;
-                UpdateButton();
-                options.Speed=(int)speed.Value;options.Outside=outside.IsChecked==true;options.DoubleCopy=quick.IsChecked==true;options.KeepHot=keep.IsChecked==true;
-                engine.Clear();ResetSnapshot();T("Progress").Text="";Badge();OnSelection();Save();dlg.Close();
-                if(CanAccelerate)WarmTask=Warm();else{generation++;expiry.Stop();hot=false;turbo.Release();}
-            };
-            dlg.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape)dlg.Close();};
-            settingsOpen=true;
-            try{dlg.ShowDialog();}finally{settingsOpen=false;}
-        }
+
     }
 
     class Program {

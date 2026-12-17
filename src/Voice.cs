@@ -595,8 +595,8 @@ namespace LinguaJet
                     return;
                 }
 
-                // Open Skydive desktop/speech.mjs uses a 550 ms normal endpoint
-                // and separate draft/final messages. Only finals enter the editor.
+                // Separate the 550 ms endpoint from ambiguous pauses
+                // and only send final transcripts to the editor.
                 recognizer = new SpeechRecognitionEngine(match);
                 recognizer.InitialSilenceTimeout = TimeSpan.FromSeconds(6);
                 recognizer.BabbleTimeout = TimeSpan.FromSeconds(5);

@@ -136,7 +136,7 @@ namespace LinguaJet {
             }
             output.UpdateLayout();
             T("Progress").Text=timer.ElapsedMilliseconds+" ms";
-            Message(String.Format(L("更新 {0} / {1} 句|Updated {0} of {1} sentences|{0} phrases sur {1} mises à jour|{0} de {1} frases actualizadas"),changed,plan.Rows.Count)
+            Quiet(String.Format(L("更新 {0} / {1} 句|Updated {0} of {1} sentences|{0} phrases sur {1} mises à jour|{0} de {1} frases actualizadas"),changed,plan.Rows.Count)
                 +(warn>0?L("  ·  请核对数字|  ·  Check numbers|  ·  Vérifiez les chiffres|  ·  Revisa cifras"):""));
         }
     }

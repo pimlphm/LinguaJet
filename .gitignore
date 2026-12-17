@@ -1,0 +1,17 @@
+/.local/
+/bin/
+*.gguf
+*.log
+*.tmp
+*.user
+*.pdb
+.env*
+**/preferences.json
+*.exe
+*.dll
+*.zip
+*.wav
+*.key
+*.pem
+.vs/
+__pycache__/

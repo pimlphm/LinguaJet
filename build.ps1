@@ -1,4 +1,4 @@
-param([switch]$Test,[switch]$Benchmark,[switch]$Long,[switch]$Small,[switch]$TurboTest,[switch]$IdleTest)
+param([switch]$Test,[switch]$Benchmark,[switch]$Long,[switch]$Small,[switch]$TurboTest,[switch]$IdleTest,[switch]$VolumeTest,[switch]$PdfTest,[switch]$Showcase)
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
@@ -12,9 +12,28 @@ try {
         & $cc "/out:bin\$Name.exe" @shared @flags "src\*.cs"
         if ($LASTEXITCODE -ne 0) { throw "Compiler failed for $Name" }
     }
-    Build-LinguaJetTarget 'LinguaJet' ''
+    $app = if (Get-Process -Name LinguaJet -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq (Join-Path $PSScriptRoot 'bin\LinguaJet.exe') }) { 'LinguaJet.next' } else { 'LinguaJet' }
+    Build-LinguaJetTarget $app ''
+    if ($app -ne 'LinguaJet') { Write-Warning "Running app preserved. New build is bin\$app.exe" }
     New-Item -ItemType Directory -Force bin\turbo | Out-Null
     Copy-Item -LiteralPath src\turbo.py -Destination bin\turbo\turbo.py -Force
+    if (Test-Path -LiteralPath src\pdf_worker.py) { Copy-Item -LiteralPath src\pdf_worker.py -Destination bin\turbo\pdf_worker.py -Force }
+    if ((Test-Path bin\pdf) -and (Test-Path src\pdf_worker.py)) { Copy-Item -LiteralPath src\pdf_worker.py -Destination bin\pdf\pdf_worker.py -Force }
+    if ($Showcase) {
+        Build-LinguaJetTarget 'Showcase' 'tests\Showcase.cs'
+        & .\bin\Showcase.exe
+        if ($LASTEXITCODE -ne 0) { throw 'Example capture failed' }
+    }
+    if ($VolumeTest) {
+        Build-LinguaJetTarget 'VolumeTest' 'tests\VolumeTest.cs'
+        & .\bin\VolumeTest.exe
+        if ($LASTEXITCODE -ne 0) { throw '100,000 Han desktop benchmark failed or missed the three-second target' }
+    }
+    if ($PdfTest) {
+        Build-LinguaJetTarget 'PdfTest' 'tests\PdfTest.cs'
+        & .\bin\PdfTest.exe
+        if ($LASTEXITCODE -ne 0) { throw 'Document check failed' }
+    }
     if ($Test) {
         foreach ($suite in 'EngineTest','VoiceTest','SelectionTest','DesktopTest','ShortcutTest') {
             Build-LinguaJetTarget $suite "tests\$suite.cs"

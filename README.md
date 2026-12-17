@@ -1,61 +1,154 @@
-# LinguaJet 轻译
+<div align="center">
 
-[下载 Windows x64 版](https://github.com/pimlphm/LinguaJet/releases/download/v1.0.0/LinguaJet-1.0.0-windows-x64.zip) · [版本说明和校验值](https://github.com/pimlphm/LinguaJet/releases/tag/v1.0.0) · [性能实测](docs/turbo.md)
+# LinguaJet · 轻译
 
-**选中文字，按住 Ctrl 连按两次 C，唤醒轻译并直接翻译。左侧改原文，右侧自动更新，右键选区可以听原文。** LinguaJet 是受 Skydive 和 Computer Use 启发的 Windows 本地语音翻译器。读外文时不用来回切换窗口，写邮件时可以先口述，再核对文字并翻译。
+**读论文，改一句，听一遍。从此不必再打开 DeepL。**
 
-Windows 上的本地 GPU 模式在 RTX 3050 Laptop 6 GB 预热后，10 轮各 **10,000 个汉字**的中译英草译用时 **595–734 毫秒**。每一轮重新推理，数字和专名请复核。[本次复测](docs/live-bench.csv) · [测试方法与适用范围](docs/turbo.md)
+**Read the paper. Refine one sentence. Hear it aloud. All on your PC.**
 
-A local-first AI translator for Windows. Hold Ctrl and tap C twice to translate selected text. Read it aloud, dictate a sentence or translate on device with CTranslate2, Ollama or HY-MT. Optional DeepL and OpenAI-compatible APIs.
+[**下载 Windows x64 · Download v1.1.0**](https://github.com/pimlphm/LinguaJet/releases/download/v1.1.0/LinguaJet-1.1.0-windows-x64.zip)　·　[安装 / Setup](#setup)　·　[实测 / Benchmarks](#speed)　·　[案例 / Gallery](#gallery)　·　[语音 / Voice](#voice)
 
-![轻译的双栏工作区](docs/gpu.png)
+</div>
 
-## 第一次使用
+在 PDF 里选中一句，按住 **Ctrl 连按两次 C**。轻译带着这句话打开。改掉左侧一个术语，右边只更新对应的句子。想听译文，点一下朗读，再点暂停。
 
-**下载版**解压后运行 `bin\LinguaJet.exe`，选择本机 Ollama 模型即可使用。需要 GPU 极速模式时，先关闭轻译，在解压目录打开 PowerShell，执行 `.\setup-turbo.ps1 -AllLanguages`。发行包未签名，不含第三方模型和 CUDA 运行库。
+Select a sentence in your PDF reader, hold **Ctrl and tap C twice**. LinguaJet opens with the translation. Edit a term on the left and only the affected sentence changes on the right. Click once to listen and again to pause.
 
-**从源码构建**
+![热传导论文摘要中译英实测，公式、引文和单位均可对照。A translated abstract with equations, units and a citation.](docs/academic.png)
 
-1. 在安装了 .NET Framework 4.8 的 64 位 Windows 上，打开 PowerShell，在项目目录运行 `.\build.ps1`。装有 NVIDIA 显卡和 CUDA 12 运行库时，运行 `.\setup-turbo.ps1 -AllLanguages` 安装四语模型。仅需中译英可省略 `-AllLanguages`。脚本可复用 [Ollama](https://ollama.com/) 附带的 CUDA 12 库。
-2. 打开 `bin\LinguaJet.exe`，确认“极速 ✓”开启，等顶部出现“● GPU”。默认空闲两分钟后释放显存，连续使用时可在设置中勾选“保持极速就绪”。再次点“极速”可切回本地 Ollama。未安装极速组件时，使用本机已有的 Ollama 模型，默认配置为 `deepseek-v4-pro-qwen3.5:9b`。如需 HY-MT，可以先执行 `.\setup-small.ps1`，然后选 `linguajet-hymt:1.8b`。
-3. 本地模式默认开启 **实时翻译**。左侧输入、粘贴或修改原文，停顿约 300 毫秒后，译文会自动更新。切换语言时也会重译。按 **Ctrl + Enter** 可立即翻译。按 **F6** 开始或结束单句听写，确认文字后再翻译。可用 **Esc** 停止语音或正在进行的翻译。
+*同一段摘要里，模型保留了 `q = kΔT/L`、`[1]`、`40 mm → 80 mm` 和 `20 W/m² → 10 W/m²`。上图为本地 HY-MT 1.8B 的原始输出。*<br>
+*The formula, reference and units survived the translation. The screenshot shows the unedited output from a local HY-MT 1.8B model.*
 
-| 使用场景 | 操作 |
+<a id="speed"></a>
+
+## 十万汉字，改一行要等多久？ · How long does one edit take?
+
+**342 毫秒。** 在一篇 2,964 行的长文中替换正中间的一行，只有新句送进模型。其余 **2,963 行**与修改前逐行一致。计时包含输入停顿。[查看编辑测试](docs/live-v11.txt)
+
+**342 ms**, including the typing delay. After replacing the middle line of a 2,964-line text, the app sent one new sentence to the model. All 2,963 other lines compared equal to the previous translation.
+
+| 本机测试 · On this laptop | 轮数 · Runs | 最快至最慢 · Range | 中位数 · Median |
+| --- | ---: | ---: | ---: |
+| [一万汉字，自动翻译 · 10k Han, live](docs/live-10000.csv) | 10 | 493–762 ms | 600 ms |
+| [十万汉字，首组 · 100k Han, series A](docs/volume.csv) | 10 | 1.948–2.174 s | 2.023 s |
+| [十万汉字，复测 · 100k Han, series B](docs/volume-live.csv) | 10 | 1.927–2.002 s | 1.945 s |
+
+**测量条件**　Windows x64，RTX 3050 Laptop 6 GB，极速中译英，模型已就绪。计时从给左栏赋值到读出完整译文并更新窗口布局，未复用整篇译文。十万字每组包含 5 次自动、5 次手动。另一组有负载竞争的测试仅 [6/10 次低于 3 秒](docs/volume-load.csv)。冷启动、学术模式、其他设备、文件处理和外部 API 用时另计。
+
+**Conditions**　Warm local Chinese-to-English drafts on an RTX 3050 Laptop 6 GB. Timing includes assigning the source text, translation, full output readback and a WPF layout pass. Each 100k series alternates five live and five manual runs. Under contention only [6 of 10](docs/volume-load.csv) finished under three seconds. Academic models, cold starts, files and other devices can take longer.
+
+[复测方法与质量数据 · Reproduce the benchmarks](docs/validation.md)　·　[四语测试 · Multilingual results](docs/performance-v11.csv)
+
+### 一次放入十万汉字 · A single 100,000-character submission
+
+| 首屏 · First screen | 翻到最后 · Last screen |
 | --- | --- |
-| 边改边译 | 翻译过程中可继续编辑。每次编辑立即清除过时的译文，只显示最后一版。清空原文时右侧同步清空。点击“实时翻译”可切换手动模式。详见[14 项界面测试](docs/live-test.txt)。 |
-| 跨应用翻译 | 保持轻译运行或最小化。在其他应用中选中文字，按住 **Ctrl**，在 600 毫秒内按两次 **C**。轻译会恢复窗口并自动翻译。原文会被替换，在原文框按 **Ctrl + Z** 可撤销。 |
-| 只想听一句话 | 保持轻译运行，在支持 Windows 辅助功能的程序里划选文字并在选区上右击，出现“朗读这段文字？”后点“朗读”。也可在轻译的任意一栏右击选中文字。 |
-| 翻译其他窗口里的选区 | 在浮层点“翻译”。本地模式下会将文字带回轻译并翻译。当前原文已有内容时会询问是否替换。使用外部服务时还需在主窗口确认发送。 |
-| 听读长文 | 点任意一栏的“朗读”。有选区时仅读所选部分。设置里可调节语速或关闭跨应用提示。 |
-| 对照译文 | 左栏顶部的箭头可互换语言和内容。自动识别时的语言推断可能出错，可手动指定语种。 |
+| [![十万汉字开头 First lines](docs/volume-start.png)](docs/volume-start.png) | [![同一次翻译的结尾 Last lines](docs/volume-end.png)](docs/volume-end.png) |
 
-### Ctrl + C C 与右键朗读
+原样本共 128,413 个 UTF-16 单元，含 100,000 个汉字，2,964 行互不重复。两张图来自同一次翻译。点击放大。<br>
+The input contains exactly 100,000 Han characters across 2,964 distinct lines. Both captures come from one translation. Click either to zoom.
 
-- **双击复制**默认开启，能在设置里单独关闭。也可以运行 `bin\LinguaJet.exe --minimized` 直接最小化启动。关闭主窗口即退出，不会安装开机自启服务。
-- 通过 Windows Raw Input 识别同一前台窗口里的两次独立 Ctrl+C。正常复制照常进行，程序不记录键入内容、不模拟按键、不改写剪贴板。匹配成功后才短暂尝试读取本次复制的 Unicode 文本。要求剪贴板序号已更新、内容稳定且所有者与前台进程一致。纯图片、未复制成功、跨进程代管剪贴板或超过 200,000 个 UTF-16 单元时会跳过。普通复制以及长按 C 不会触发翻译。若其他翻译工具也注册了双击复制，请只保留一个。
-- 本地模式立即翻译，原文自动识别。目标语言和检测到的原文相同时，中文转英语，其他语言转中文。正在翻译、听写或修改设置时忽略快捷键。外部 API 模式下，划词导入先展示文字和地址。默认手动发送。在主窗口勾选“实时翻译”后，当前原文和之后的编辑会自动发送到所选接口，可能计费。切换服务或重启会重置外部实时翻译授权。
-- **右键朗读**通过 Windows Raw Input 观察右键，用 UI Automation 读取点击位置的单个选区，保留原菜单，不读取剪贴板，不截图。浮层默认启用，约 7 秒后关闭。密码框、图片、部分自绘控件和权限更高的应用可能无法读取。选区上限为 65,536 个 UTF-16 单元。
-- `.\build.ps1 -Test` 覆盖键盘和鼠标注册、手势时序、过期复制、撤销替换与远程确认。`.\bin\ShortcutTest.exe --gpu` 可继续验证窗口恢复和本地双向翻译。测试用隔离样本模拟按键时序和剪贴板数据，不改动系统剪贴板。详见[快捷键测试记录](docs/shortcut-test.txt)。
+<a id="gallery"></a>
 
-## 多语言及后端
+## 从唐诗读到法语歌 · From Tang poetry to a French song
 
-- 主界面和浮层可切换中文、English、Français、Español。部分诊断信息保留中文。文字翻译还可选日语、德语、韩语、意大利语、葡萄牙语和俄语，实际质量取决于所选模型。
-- 语音输入和朗读优先采用 Windows 桌面语音包。法语和西班牙语也可使用[可选的 eSpeak NG 离线朗读](docs/voice.md)。听写时“自动识别”优先用系统语言。识别预览和最终文字分开，句末停顿自动结束。听写最多 30 秒，不会把口述当成电脑命令。
-- **本地 GPU 极速草译** 使用小型 OPUS-MT、Argos 模型和 CTranslate2，按句并行。中、英、法、西四语互译，非英语之间经英语中转。推理不联网，不缓存译文。其他语种仍使用所选后端。遇到专名、复杂长句或重要数值时，建议关闭极速模式，选另一个模型对照。
-- **本地 Ollama** 连接 `127.0.0.1:11434`。启动时不加载模型。首次翻译时加载，使用单路流式生成、4 个推理线程和 2,048 上下文，空闲 60 秒后请求释放。翻译内容仅在进程内缓存，最多 384 个分段。点击“清空”也会清除翻译缓存。
-- **HY-MT** 脚本下载 [腾讯 HY-MT1.5-1.8B Q4_K_M](https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF) 并校验 SHA-256，下载量约 1.13 GB。导入过程中需约 2.3 GB 空间。模型权重不在仓库内，使用前请查阅上游模型许可。
-- **OpenAI-compatible** 填写服务的基础地址（包含需要的版本路径，如 `https://api.openai.com/v1`）、模型名和服务密钥。适配 Chat Completions 文本结果。远程服务要求 HTTPS，本机也可使用 HTTP。
-- **DeepL API** 免费版选 `https://api-free.deepl.com`，专业版填 `https://api.deepl.com`，需要自己的官方 API 密钥。引擎使用 [DeepL v2 翻译接口](https://developers.deepl.com/api-reference/translate)。
-- 外部服务将收到待译文字，可能计费。密钥和远端服务选择只在当前进程有效，切换地址时会清空密钥。重启后回到本机模式。界面语言、语速、选区开关、极速偏好和本地模型名保存在 `%LOCALAPPDATA%\LinguaJet\preferences.json`。
+### 白居易《赋得古原草送别》节选 · Bai Juyi, *Grass on the Ancient Plain*
 
-## 实测与项目来源
+“野火烧不尽，春风吹又生。” 这四行一起交给学术模式，让模型看见前后的枯荣。<br>
+The four lines go to the local model together so the image of spring follows the fire in context.
 
-新版 [GPU 测试](docs/turbo.md) 记录了 10 轮万汉字中译英、另 3 组不同语料和四语 12 个方向的窗口计时。预热本身约 1.1 秒，未计入翻译耗时。冷启动、其他设备和不同文本不保证在一秒内完成。早先的 [Ollama 测试](docs/performance.md) 保留作对照。
+![唐诗中译英，简体中文界面。Tang dynasty verse in the Chinese interface.](docs/poem.png)
 
-通过 [REA](https://github.com/morluto/rea) 读取 [Open Skydive](https://github.com/Valen-Team/open-skydive) 和 [DeepL 开源 SDK](https://github.com/DeepLcom/deepl-node) 的代码结构，在 WPF 中独立实现语音预览、断句、取消和官方接口适配。Computer Use 在这里指用户主动触发的桌面选区交互。软件不代替用户操作其他窗口，也未接入 DeepL 私有协议。
+### 《论语·学而》 · The Analects
 
-- [上游分析与复现命令](docs/upstream.md)
-- [GitHub 热门主题和近期讨论依据](docs/discovery.md)
-- [10 轮调参原始译文和耗时](docs/trials.jsonl)
+三句相连的反问，听听译文是否保住节奏。下图用西班牙语界面阅读中英对照。<br>
+Three rhetorical questions in sequence. Read the Chinese and English side by side in the Spanish interface.
 
-本项目独立开发，与 DeepL、OpenAI 和腾讯无隶属关系。
+![古文中译英，西班牙语界面。Classical Chinese, Spanish interface.](docs/prose.png)
+
+### 原创法语歌词 · An original French verse
+
+*Le dernier train traverse la nuit. Je garde le soleil dans ma poche.*<br>
+末班车穿过夜色，我把太阳收进口袋。下图是极速模式给出的英文译文。<br>
+The last train crosses the night. The French interface shows the English draft from Fast mode.
+
+![法语歌词译为英语，法语界面。French lyrics to English.](docs/song.png)
+
+## 整份 PDF，带着图表一起读 · Translate the page around the figures
+
+拖入一个 **PDF 或 UTF-8 TXT**，或按 **Ctrl + O**。译本和原件放在一起，例如 `paper.zh.pdf`。重名自动编号，取消时不会覆盖原件。
+
+Drop a **PDF or UTF-8 TXT** onto the window, or press **Ctrl + O**. The app writes a separate file beside the original and adds a number if the name is taken.
+
+| 原件 · Source | 本地 HY-MT 译本 · Local translation |
+| --- | --- |
+| ![双栏、彩色表头与图表](docs/pdf-original.png) | ![Translated table, headings and chart](docs/pdf-english.png) |
+
+轻译按页分批提取文本块，译文尽量回填原位置。这个两页样例保留了栏位、色块、表格、图表和链接。测试还覆盖 [50 页文字 PDF 与单页扫描件](docs/files.csv)。没有固定页数上限。过长的译文可能转入附页，扫描质量、特殊字体、公式和复杂表格会影响结果。加密或签名文件请先准备可编辑副本。
+
+The PDF worker places translated blocks back into the original page geometry. It processes pages in batches without a fixed page limit. Long translations may flow into an appendix. Check formulas, tables and scanned pages. Use an unsigned, unencrypted copy. [PDF tests](tests/pdf_layout.py)
+
+<a id="voice"></a>
+
+## 说一句，听一句 · Voice and Computer Use
+
+| 操作 · Action | 实际行为 · What happens |
+| --- | --- |
+| **Ctrl + C C** | 保持轻译运行，选中文字，600 ms 内连按两次 C。普通复制不受影响。 / Double-copy a selection within 600 ms. Single copy stays unchanged. |
+| **右键 · Right-click** | 选中一句后右击，选择是否朗读。使用 Windows UI Automation，保留原菜单。 / Right-click a selection to listen. The original menu stays available. |
+| **朗读 · Listen** | 点击任一栏的朗读键可播放、暂停、继续。选中时只读选区。 / One control plays, pauses and resumes the selected passage. |
+| **F6** | 单句听写，停顿后自动结束。识别完成才翻译。 / Dictate a sentence. A pause ends the utterance and the final transcript is translated. |
+| **Esc** | 停止语音或取消当前翻译。 / Stop speech or cancel a translation. |
+
+### Skydive 的哪些交互用在了这里？ · What did we take from Skydive?
+
+通过 [REA](https://github.com/morluto/rea) 阅读 [Open Skydive](https://github.com/Valen-Team/open-skydive) 的语音会话代码后，轻译在 [Windows 本地语音层](src/Voice.cs) 独立实现了相同思路。每次听写有独立编号，迟到的识别结果不会覆盖新的一句。普通停顿 550 ms 后断句，语义未完时等待 850 ms。朗读按标点停顿，疑问句调整音高，感叹句加重音。实际听感随语音包而异。
+
+We studied the community Open Skydive implementation with REA. LinguaJet implements session IDs, separate preview and final transcripts, and cancellation with Windows speech APIs. Silence ends a phrase after 550 ms, or 850 ms when ambiguous. SSML adds pauses, question intonation and emphasis. Computer Use here means user-triggered selection and speech. No Skydive service or account is required.
+
+**[10 轮语音验证 · 10 voice runs](docs/voice-verification.txt)**　四语短句生成 WAV 用时 67–119 ms，中文合成音频回环识别 405–455 ms。未使用麦克风，未测试真人识别准确率。法语与西班牙语朗读使用可选 [eSpeak NG](docs/voice.md)。<br>
+Short WAV synthesis took 67–119 ms across four languages. Chinese recognition took 405–455 ms on a synthetic audio loopback. Live microphone accuracy was not measured.
+
+**定制声音 · Personal voice (experimental)**　安装可选的 [Qwen3-TTS 0.6B](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base) 后，进入「设置 → 定制声音」导入本人或获授权的 1–30 秒 PCM WAV，可附录音原文帮助模仿语调。参考音频只在本次会话中使用。已测试接口与播放控制，尚未验证完整权重的实际合成和音色相似度。<br>
+Import an authorized 1–30 second PCM WAV and an optional transcript in Settings. The reference stays local for this session. The protocol and playback controls have been tested. Full model synthesis and voice similarity remain unverified.
+
+<a id="setup"></a>
+
+## 开始使用 · Setup
+
+**Windows x64 · .NET Framework 4.8**　[下载 ZIP](https://github.com/pimlphm/LinguaJet/releases/download/v1.1.0/LinguaJet-1.1.0-windows-x64.zip) · [校验 SHA-256](https://github.com/pimlphm/LinguaJet/releases/download/v1.1.0/SHA256SUMS) · [双语速查表](docs/QUICKSTART.txt)
+
+解压到可写目录。主程序约 184 KiB，未签名，不捆绑模型。已有 [Ollama](https://ollama.com/) 时可直接运行 `bin\LinguaJet.exe`，在设置里选已下载的本机模型。没有模型时，先运行下面第一条命令。其余组件按需安装。
+
+Extract into a writable folder. The unsigned app is about 184 KiB. Bring an installed Ollama model or run the first command with Ollama running. Install only the optional components you want. Launch `bin\LinguaJet.exe`.
+
+```powershell
+# Local academic model / 本地 HY-MT 1.8B
+.\setup-small.ps1
+
+# Optional fast translation / 可选四语极速模型，需 NVIDIA 和 CUDA 12
+.\setup-turbo.ps1 -AllLanguages
+
+# Optional PDF and OCR / 纯文本 PDF 可省略 -Ocr
+.\setup-pdf.ps1 -Ocr
+
+# Optional personal voice / 需要 Python 3.11 或 3.12 x64，预留约 5 GB
+.\setup-voice.ps1
+```
+
+| 需求 · Use case | 选择 · Configuration |
+| --- | --- |
+| 论文精读 · Academic writing | 点顶部「极速」切换「学术」，选择本机 `linguajet-hymt:1.8b` 或自部署模型。按 **Ctrl + Enter** 用完整上下文重译短文。 / Choose Academic and your local model. Press **Ctrl + Enter** for a fresh pass over a short passage. |
+| 长文速读 · First pass | 极速组件安装后优先使用专用本地模型。中英法西互译，非英语之间经英语中转。 / Installed Fast models run locally. Non-English pairs use English as a pivot. |
+| 自建服务 · Self-hosting | 选择 OpenAI-compatible，填写模型名和兼容 Chat Completions 的基础地址，如 `http://127.0.0.1:8000/v1`。远程地址使用 HTTPS。 / Supply a model name and a compatible base URL. Use HTTPS for remote servers. |
+| 可选服务 · Optional API | 支持 DeepL 官方 API。外部接口默认手动发送，启用实时翻译后会发送后续编辑。密钥仅当前会话有效。 / External services receive text and may charge you. Live sending requires opt-in. Keys stay in memory. |
+
+切换界面语言可选 **简体中文 · English · Français · Español**。系统听写需要对应的 Windows 桌面识别包。密码框、图片和未提供辅助功能选区的应用可能不支持划词。编辑框上限为 200,000 个 UTF-16 单元，更长的内容可走文件翻译。
+
+Choose any of the four interface languages above. Dictation requires an installed Windows recognizer. Some custom controls and protected fields cannot expose selections. For more than 200,000 UTF-16 units, use file translation.
+
+[构建与测试 · Build and test](docs/validation.md)　·　[技术来源 · Upstream research](docs/upstream.md)　·　[社区趋势 · Community research](docs/discovery.md)　·　[反馈 · Issues](https://github.com/pimlphm/LinguaJet/issues)
+
+**联系 · Contact**　[weikun.deng@cityu-dg.edu.cn](mailto:weikun.deng@cityu-dg.edu.cn)
+
+独立项目，与 DeepL 及所引用的上游项目无隶属关系。 / Independent project. No affiliation with DeepL or the referenced upstream projects.

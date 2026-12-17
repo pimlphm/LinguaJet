@@ -1,0 +1,62 @@
+[
+  {
+    "pair": "zh-en",
+    "repo": "Helsinki-NLP/opus-mt_tiny_zho-eng",
+    "revision": "4ee3a9342aae4ca6fbae82c930b5dccff5dd68dd",
+    "files": {
+      "config.json": "480c811721f0a0dca0aa632ceb566570f06c46d15ad9bbdfcbec58af4734aef0",
+      "model.safetensors": "e285c15744265535ce9cbcbb59e4144e2e7c0e6f113f05ca092f8c41f1f6b28a",
+      "source.spm": "e5528a5c3685d08f8868902d31febeb763eea8519f9997f43b05964b02554640",
+      "target.spm": "e5528a5c3685d08f8868902d31febeb763eea8519f9997f43b05964b02554640",
+      "vocab.json": "13690d04e27310a43f0d879dfd38823c317e9ac69f436754baffbb0da6fc9dbe"
+    }
+  },
+  {
+    "pair": "en-fr",
+    "repo": "Helsinki-NLP/opus-mt_tiny_eng-fra",
+    "revision": "76f52e3bfce7d580e49dc69508c6c06c9c8fc562",
+    "files": {
+      "config.json": "5a5197ed78573b2aa234b6b6de0ea4e420c621e390d65ca328ccf58667ca30dd",
+      "model.safetensors": "be83fa7dc725e52675105a6108773f2a0cbb5ff7908ef2a66388aad61bdf14e6",
+      "source.spm": "fe73acaf706d8f09cc32f9de0096ca59ab6bfe2ac4597705d1781233c51193fe",
+      "target.spm": "fe73acaf706d8f09cc32f9de0096ca59ab6bfe2ac4597705d1781233c51193fe",
+      "vocab.json": "26ac4dc7d3db12a4edd6b1a22cd26bc686a0ed6a04ad57350fde32327f583e41"
+    }
+  },
+  {
+    "pair": "en-es",
+    "repo": "Helsinki-NLP/opus-mt_tiny_eng-spa",
+    "revision": "691fd47381a57d0de256a0e0b201bd83d1f48ba0",
+    "files": {
+      "config.json": "480c811721f0a0dca0aa632ceb566570f06c46d15ad9bbdfcbec58af4734aef0",
+      "model.safetensors": "07ab3dac293f778976a09d0fbd990b2b35bee927b559c5777ab7c1f293912996",
+      "source.spm": "a8aac80a036107c9c0b1e670f24045d869e39cec21c15936c4670d30676810d6",
+      "target.spm": "a8aac80a036107c9c0b1e670f24045d869e39cec21c15936c4670d30676810d6",
+      "vocab.json": "27a12c7bbfa3bef11ad10285e4b991f666f7af4cea35bb95b3268a86e06b15e2"
+    }
+  },
+  {
+    "pair": "fr-en",
+    "repo": "Helsinki-NLP/opus-mt_tiny_fra-eng",
+    "revision": "2e635daccd920c96ead1e72aa7601595022317ee",
+    "files": {
+      "config.json": "480c811721f0a0dca0aa632ceb566570f06c46d15ad9bbdfcbec58af4734aef0",
+      "model.safetensors": "1688c7ffe9b4fce0c18dba7152a69af09043f157a41b164336eccba8988ab6e4",
+      "source.spm": "878ba36f64bf4025f296526ce725521839008fb5b69566b10e859e8617601421",
+      "target.spm": "878ba36f64bf4025f296526ce725521839008fb5b69566b10e859e8617601421",
+      "vocab.json": "4370436d3bcb91ca7f00b402a905248b9eb7535051af8ba54b8ba533b56e9f6c"
+    }
+  },
+  {
+    "pair": "es-en",
+    "repo": "Helsinki-NLP/opus-mt_tiny_spa-eng",
+    "revision": "ca15fbd0a8412a473b95e010ad54429a7a34a7ba",
+    "files": {
+      "config.json": "480c811721f0a0dca0aa632ceb566570f06c46d15ad9bbdfcbec58af4734aef0",
+      "model.safetensors": "e062f88efd37294db6b11e2ced39dd5e529970644040d12d3d395a231d479563",
+      "source.spm": "a40ad94d67f431248d5dec9c7f0ded19efce671568ff07c959ee58ca50590265",
+      "target.spm": "a40ad94d67f431248d5dec9c7f0ded19efce671568ff07c959ee58ca50590265",
+      "vocab.json": "a2efd26a550481379f0aafbf2b6252914fd20e537457a258f830d05dd7a8e2c2"
+    }
+  }
+]
